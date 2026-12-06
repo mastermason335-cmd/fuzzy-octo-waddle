@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Block Tech – Mega Garage & Super Hard Survival v0.29</title>
+<style>
+  :root{--bg:#101923;--panel:#172433;--panel2:#1e3043;--line:#33495e;--text:#edf5fb;--muted:#9cb0c2;--cyan:#39d4e8;--orange:#ff9b3d;--green:#71e0a1;--red:#ff626e}
+  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  #game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:none}
+  .topbar{position:absolute;z-index:5;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:linear-gradient(180deg,rgba(8,14,21,.95),rgba(8,14,21,.52));border-bottom:1px solid rgba(141,179,207,.18);pointer-events:none}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 10px #000}.brandmark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),#2470c7);display:grid;place-items:center;color:#07131d;font-weight:1000;font-size:19px;box-shadow:0 4px 14px #0006}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em;font-weight:700;margin-top:1px}
+  .topright{display:flex;gap:8px;align-items:center;pointer-events:auto}.pill{background:#132331d9;border:1px solid var(--line);padding:7px 11px;border-radius:9px;font-size:11px;color:#d9e8f4}.pill b{color:var(--cyan);font-variant-numeric:tabular-nums}
+  button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#22374a;border-radius:9px;padding:9px 12px;font-weight:750;transition:.15s transform,.15s background,.15s border-color}button:hover{background:#2b4961;border-color:#5b7f9c}button:active{transform:translateY(1px)}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:linear-gradient(135deg,#18a9c1,#2476d0);border-color:#59ddec;color:#06151e;box-shadow:0 5px 18px #0aaac533}.primary:hover{background:linear-gradient(135deg,#35c8de,#398ee6)}.orange{background:linear-gradient(135deg,#ff9c40,#ea673f);border-color:#ffc184;color:#271306}.danger{background:#492936;border-color:#81404f}.ghost{background:#10202edb}
+  .panel{position:absolute;z-index:4;background:linear-gradient(180deg,rgba(21,39,56,.97),rgba(10,23,36,.96));border:1px solid rgba(117,164,192,.43);border-radius:15px;box-shadow:0 16px 42px #0006,inset 0 1px 0 #ffffff0b;backdrop-filter:blur(12px)}
+  #partsPanel{top:74px;left:14px;width:292px;padding:14px;max-height:calc(100vh - 95px);overflow:auto} .panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px}.panelhead .panel-actions{display:flex;align-items:center;gap:6px}.panelhead .panel-actions .sub{white-space:nowrap}#hidePartsBtn{min-width:30px;padding:5px 8px;line-height:1;font-size:14px;border-radius:7px}#showPartsBtn{position:absolute;z-index:6;top:74px;left:14px;display:none;align-items:center;gap:7px;padding:10px 13px;border-color:#4d8199;background:linear-gradient(135deg,#17394f,#102636);box-shadow:0 10px 26px #0007}#showPartsBtn:hover{border-color:#62d7e9}.panelhead h2{font-size:12px;margin:0;letter-spacing:.12em;text-transform:uppercase;color:#dff5ff;text-shadow:0 1px 12px #37bad533}.sub{color:var(--muted);font-size:10px;line-height:1.4}
+  .partgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.partbtn{position:relative;isolation:isolate;overflow:hidden;min-height:82px;padding:9px;text-align:left;background:linear-gradient(145deg,#243b50,#142637);border:1px solid #38536a;border-radius:11px;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;column-gap:9px;row-gap:3px;box-shadow:inset 0 1px 0 #ffffff0c,0 5px 12px #0002}.partbtn:before{content:"";position:absolute;z-index:-1;width:72px;height:72px;right:-30px;top:-36px;border-radius:50%;background:radial-gradient(circle,#5bcde71c,transparent 68%)}.partbtn:hover{background:linear-gradient(145deg,#2b4a62,#193349);transform:translateY(-1px)}.partbtn.selected{border-color:#53dff0;background:linear-gradient(145deg,#14536a,#1e394f);box-shadow:0 0 0 1px #39d4e866 inset,0 0 18px #19b6d333}.partico{grid-row:1 / span 2;width:40px;height:40px;display:grid;place-items:center;font-size:22px;line-height:1;background:linear-gradient(145deg,#0d1b28,#29455b);border:1px solid #527188;border-radius:9px;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0004}.partname{min-width:0;font-size:11px;font-weight:850;line-height:1.2;align-self:end;overflow-wrap:anywhere}.partcost{min-width:0;font-size:10px;color:#a9c0d1;align-self:start;font-variant-numeric:tabular-nums}.partbtn.selected .partcost{color:#9ceefa}
+  #statsPanel{top:74px;right:14px;width:207px;padding:13px}.statrow{display:flex;justify-content:space-between;align-items:center;margin:9px 0;font-size:11px;color:#b6c6d4}.statrow b{font-size:12px;color:#f4f8fb;font-variant-numeric:tabular-nums}.meter{height:5px;background:#0c1721;border-radius:8px;overflow:hidden;margin-top:4px}.meter span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#28b6d2,#75e7b0);width:50%}  .divider{height:1px;background:#33495e;margin:10px 0}
+  .mode-select-wrap{display:grid;gap:5px;margin:10px 0 8px}.mode-select-wrap label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8faec2;font-weight:850}.mode-select-wrap select{width:100%;padding:8px 9px;border-radius:8px;border:1px solid #3d6078;background:#102234;color:#e7f5fc;font:700 11px system-ui,sans-serif;outline:none}.mode-select-wrap select:focus{border-color:#45cfe4;box-shadow:0 0 0 2px #39d4e833}.mode-desc{font-size:9px;line-height:1.35;color:#91aabd;min-height:25px}
+  #buildFooter{position:absolute;z-index:4;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;background:rgba(11,22,32,.88);border:1px solid #3b5367;border-radius:13px;box-shadow:0 8px 28px #0006;backdrop-filter:blur(12px)}#buildFooter button{min-width:90px} .hint{color:#a8bac8;font-size:10px;padding:0 8px;white-space:nowrap}
+  #driveHud{position:absolute;z-index:4;left:50%;bottom:18px;transform:translateX(-50%);display:none;min-width:min(560px,90vw);padding:10px 14px;background:#0b1722df;border:1px solid #3a5368;border-radius:13px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(10px)}.drivegrid{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}.controlhint{margin-top:5px;text-align:center;font-size:9px;letter-spacing:.04em;color:#8fa7b9}.huditem{font-size:10px;color:#9fb2c2}.huditem b{display:block;color:white;font-size:16px;margin-top:2px}.healthbar{height:7px;width:135px;background:#391f2b;border-radius:8px;overflow:hidden;margin-top:5px}.healthbar span{height:100%;display:block;width:100%;background:linear-gradient(90deg,#fa5f64,#ffb05c)}
+  #crosshair{position:absolute;z-index:3;display:none;pointer-events:none;width:24px;height:24px;border:1px solid #e9fbff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #00cbe8}
+  #toast{position:absolute;z-index:8;left:50%;top:72px;transform:translateX(-50%);background:#102334ed;border:1px solid #3a677e;padding:9px 15px;border-radius:10px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  #modalShade{position:absolute;z-index:10;inset:0;background:#020810b8;display:none;align-items:center;justify-content:center;padding:16px}.modal{width:min(450px,94vw);padding:20px;background:#152638;border:1px solid #557087;border-radius:16px;box-shadow:0 20px 70px #000a}.modal h2{margin:0 0 7px;font-size:19px}.modal p{font-size:12px;color:#aec1d0;line-height:1.5}.cheatrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #33495b;font-size:12px}.switch{width:38px;height:21px;border-radius:99px;background:#34495b;border:0;padding:3px;display:flex;align-items:center}.switch i{display:block;width:15px;height:15px;background:#dce8f0;border-radius:50%;transition:.15s}.switch.on{background:#168fa5}.switch.on i{transform:translateX(17px);background:white}
+  #startScreen{position:absolute;z-index:9;inset:0;background:radial-gradient(ellipse at 50% 36%,rgba(29,92,122,.42),transparent 50%),linear-gradient(180deg,#08121d 0%,#122538 100%);display:flex;align-items:center;justify-content:center;padding:20px}.startcard{width:min(600px,95vw);padding:30px;border:1px solid #456278;background:linear-gradient(145deg,#152c40ed,#0d1b2aed);border-radius:20px;box-shadow:0 25px 90px #0009;text-align:center}.logoart{font-size:54px;filter:drop-shadow(0 8px 12px #0009);margin-bottom:8px}.startcard h1{font-size:clamp(27px,5vw,43px);line-height:1.04;margin:0;font-weight:1000;letter-spacing:-.04em}.startcard h1 span{color:var(--cyan)}.startcard p{max-width:450px;margin:14px auto 22px;color:#a9bdcc;font-size:13px;line-height:1.55}.startactions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.disclaimer{font-size:9px!important;color:#71899c!important;margin:17px auto 0!important}
+  #winBanner{position:absolute;z-index:7;top:50%;left:50%;transform:translate(-50%,-50%);display:none;text-align:center;padding:18px 28px;border-radius:16px;background:#0a1825ed;border:1px solid #4d738d;box-shadow:0 15px 50px #0009}#winBanner h2{margin:0 0 5px;font-size:25px}#winBanner p{margin:0 0 12px;color:#b1c5d5;font-size:12px}
+  @media(max-width:760px){#partsPanel{width:218px;left:8px;top:66px;padding:9px;max-height:calc(100vh - 160px)}#showPartsBtn{left:8px;top:66px}.partgrid{gap:6px}.partbtn{min-height:64px;padding:7px;grid-template-columns:34px minmax(0,1fr);column-gap:7px}.partico{width:34px;height:34px;font-size:19px}.partname{font-size:10px}.partcost{font-size:9px}#statsPanel{right:8px;top:66px;width:150px;padding:9px}.statrow{font-size:9px;margin:7px 0}.statrow b{font-size:10px}#buildFooter{bottom:8px;gap:4px;padding:6px}#buildFooter button{min-width:auto;padding:8px;font-size:10px}.hint{display:none}.topbar{height:52px;padding:0 9px}.brand{font-size:11px}.pill{font-size:9px;padding:6px}.drivegrid{gap:9px}.huditem{font-size:8px}.huditem b{font-size:13px}.healthbar{width:80px}}
+
+  /* v0.12 command-deck UI refresh */
+  :root{--bg:#09131f;--panel:#101f2e;--panel2:#172b3d;--line:#31516a;--text:#f1f7fc;--muted:#9bb1c4;--cyan:#45d9ed;--orange:#ffad55;--green:#79e6ad;--red:#ff6875}
+  body{background:#08121c}
+  .topbar{height:64px;padding:0 20px;background:linear-gradient(180deg,rgba(5,13,22,.97),rgba(7,18,29,.82));border-bottom:1px solid #4d718533;box-shadow:0 8px 28px #0003}
+  .brand{gap:12px;font-size:13px;letter-spacing:.09em}
+  .brandmark{width:36px;height:36px;border-radius:11px;font-size:21px;box-shadow:0 0 0 1px #a6f4ff33 inset,0 5px 18px #00c8e433}
+  .brand small{font-size:8px;letter-spacing:.2em;color:#83a6bd}
+  .topright{gap:9px}
+  .pill{padding:8px 12px;border-radius:999px;background:linear-gradient(180deg,#142b3d,#0d1d2b);border-color:#36566d;color:#bfd1de;box-shadow:inset 0 1px 0 #ffffff0a}
+  .pill b{color:#6be4f4}
+  button{border-radius:10px;letter-spacing:.015em}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #62e5f4;outline-offset:2px}
+  .primary{background:linear-gradient(135deg,#3bd5e7,#2688d8);border-color:#8bf0fa;color:#041720;font-weight:900;box-shadow:0 6px 22px #0ba9c344,inset 0 1px 0 #ffffff66}
+  .ghost{background:linear-gradient(180deg,#1b3448,#102333);border-color:#3b5b72}
+  .panel{background:linear-gradient(155deg,rgba(18,38,55,.97),rgba(7,20,33,.97));border:1px solid #4a6e85a8;border-radius:17px;box-shadow:0 20px 55px #0008,inset 0 1px 0 #ffffff12;backdrop-filter:blur(16px)}
+  #partsPanel{top:80px;left:16px;width:338px;padding:15px;max-height:calc(100vh - 100px);scrollbar-width:thin;scrollbar-color:#426780 #0b1824}
+  #partsPanel::-webkit-scrollbar{width:8px}#partsPanel::-webkit-scrollbar-thumb{background:#426780;border:2px solid #0b1824;border-radius:99px}
+  .panelhead{margin-bottom:11px;padding-bottom:10px;border-bottom:1px solid #45617955}
+  .panelhead h2{font-size:12px;letter-spacing:.15em;font-weight:950}
+  .sub{font-size:10px;line-height:1.48;color:#9fb7c9}
+  .parts-intro{padding:9px 10px;border:1px solid #39576d88;border-radius:10px;background:#0a1a28a8;color:#a9bfce}
+  .part-tools{display:grid;gap:9px;margin-top:12px}
+  .part-search{display:flex;align-items:center;gap:8px;padding:0 11px;height:38px;border-radius:10px;background:#091a28;border:1px solid #35566e;color:#74ddea;box-shadow:inset 0 2px 7px #0004}
+  .part-search span{font-size:17px;line-height:1}
+  .part-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#eff9ff;font:650 11px system-ui,sans-serif}
+  .part-search input::placeholder{color:#7793a7}
+  .part-filters{display:flex;flex-wrap:wrap;gap:5px}
+  .filter-btn{padding:6px 9px;border-radius:999px;background:#102536;border:1px solid #314f65;color:#9db5c7;font-size:9px;font-weight:900;letter-spacing:.08em}
+  .filter-btn:hover{background:#1a3a50;border-color:#4c849b}
+  .filter-btn.active{background:linear-gradient(135deg,#174c61,#163c54);border-color:#50d9eb;color:#dffbff;box-shadow:0 0 0 1px #39d4e833 inset}
+  .selected-part{display:flex;align-items:center;gap:10px;margin-top:11px;padding:9px 10px;border:1px solid #3b7183;background:linear-gradient(110deg,#0c3345,#102638);border-radius:11px;box-shadow:inset 0 1px 0 #ffffff0d}
+  .selected-part-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#0a1b29;border:1px solid #4a7588;font-size:19px;flex:0 0 auto}
+  .selected-part-copy{min-width:0;display:grid;gap:2px;flex:1}
+  .selected-part-copy strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#effbff}
+  .selected-part-copy span{font-size:9px;color:#93c4d2;font-variant-numeric:tabular-nums}
+  .selected-tag{font-size:8px;letter-spacing:.12em;font-weight:950;color:#75e8f5;border:1px solid #3a8293;padding:4px 6px;border-radius:6px;background:#0d3444}
+  .partgrid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .partbtn{min-height:78px;padding:9px 10px;grid-template-columns:38px minmax(0,1fr);column-gap:9px;border-radius:12px;background:linear-gradient(145deg,#1a3348,#102334);border-color:#36536a;box-shadow:inset 0 1px 0 #ffffff0d,0 5px 14px #0003}
+  .partbtn:before{width:85px;height:85px;right:-37px;top:-43px;background:radial-gradient(circle,#5bcde725,transparent 68%)}
+  .partbtn:hover{background:linear-gradient(145deg,#244861,#153146);border-color:#5a91a9;transform:translateY(-2px)}
+  .partbtn.selected{border-color:#59e1ef;background:linear-gradient(145deg,#15556c,#16394f);box-shadow:0 0 0 1px #39d4e877 inset,0 0 20px #19b6d32d}
+  .partico{width:38px;height:38px;font-size:21px;border-radius:10px;background:linear-gradient(145deg,#0a1a27,#29485d);border-color:#4f7186}
+  .partname{font-size:10px;line-height:1.25;font-weight:900;color:#e8f5fb}
+  .partcost{font-size:9px;color:#9ab6c8;font-weight:650}
+  .part-empty{display:none;padding:18px 8px;text-align:center;border:1px dashed #3d5b70;border-radius:10px;color:#91aabd;font-size:10px;letter-spacing:.08em}
+  #statsPanel{top:80px;right:16px;width:226px;padding:15px}
+  #statsPanel .panelhead{margin-bottom:12px}
+  .statrow{margin:11px 0;font-size:10px;color:#a9bfce}
+  .statrow b{font-size:12px;color:#f2f9fc}
+  .meter{height:6px;background:#07131e;border:1px solid #263e50;margin-top:5px}
+  .meter span{background:linear-gradient(90deg,#24b9d4,#8be7b2);box-shadow:0 0 10px #37d4e655}
+  .mode-select-wrap{padding:10px;margin:13px 0 10px;border:1px solid #38566b;border-radius:11px;background:#0b1b29}
+  .mode-select-wrap label{font-size:8px;letter-spacing:.16em}
+  .mode-select-wrap select{padding:9px 10px;background:#122b3d;border-color:#456a81;border-radius:9px;font-size:11px}
+  .mode-desc{font-size:9px;min-height:27px;color:#98b1c3}
+  #buildMessage{display:block;padding:9px 10px;border-radius:9px;background:#102b34;border:1px solid #28616c;color:#a9e7d6}
+  .divider{background:#3a566b;margin:11px 0}
+  #buildFooter{bottom:16px;gap:7px;padding:8px 9px;border-color:#4a6b80;background:rgba(6,17,27,.94);box-shadow:0 12px 32px #0008,inset 0 1px 0 #ffffff0c;border-radius:15px}
+  #buildFooter button{min-width:82px;padding:10px 12px;font-size:10px}
+  .hint{font-size:9px;color:#9bb6c8}
+  #driveHud{min-width:min(700px,94vw);padding:12px 15px;border-color:#527186;background:rgba(6,17,27,.94);box-shadow:0 15px 40px #0009}
+  .drivegrid{gap:12px 20px}
+  .huditem{font-size:9px;letter-spacing:.09em;font-weight:850;color:#8eacbf}
+  .huditem b{font-size:17px;letter-spacing:0;color:#f3fbff}
+  .healthbar{background:#341c29;border:1px solid #7d3947}
+  .controlhint{color:#89a9bc;letter-spacing:.1em;font-size:8px}
+  #toast{top:78px;background:linear-gradient(135deg,#102b3eF5,#0b1c2af5);border-color:#4a8297;box-shadow:0 10px 30px #0007;font-weight:800;letter-spacing:.02em}
+  .modal{background:linear-gradient(145deg,#182f43,#0d1c2a);border-color:#56758b}
+  .startcard{border-color:#4a7189;background:linear-gradient(145deg,#17374ded,#0b1b2bed);box-shadow:0 28px 100px #000b,inset 0 1px 0 #ffffff13}
+  .startcard h1{letter-spacing:-.055em}
+  .logoart{filter:drop-shadow(0 0 22px #36d9ed55)}
+  #winBanner{border-color:#5c879f;background:linear-gradient(145deg,#102c40f5,#081824f5);box-shadow:0 18px 60px #000b}
+  @media(max-width:900px){#partsPanel{width:300px}#statsPanel{width:194px}}
+  @media(max-width:760px){.topbar{height:54px;padding:0 9px}.brand{font-size:10px}.brandmark{width:30px;height:30px}.brand small{font-size:7px}.topright{gap:4px}.pill{padding:6px 8px;font-size:8px}#partsPanel{width:236px;top:62px;left:8px;padding:10px;max-height:calc(100vh - 146px)}#showPartsBtn{top:62px;left:8px}#statsPanel{top:62px;right:8px;width:154px;padding:9px}.partbtn{min-height:64px;padding:7px;grid-template-columns:31px minmax(0,1fr);column-gap:6px}.partico{width:31px;height:31px;font-size:17px}.partname{font-size:9px}.partcost{font-size:8px}.selected-part{padding:7px;margin-top:8px}.selected-part-icon{width:29px;height:29px;font-size:16px}.selected-part-copy strong{font-size:9px}.selected-tag{font-size:7px}.filter-btn{padding:5px 7px;font-size:8px}#buildFooter{bottom:7px;gap:3px;padding:5px}#buildFooter button{min-width:auto;padding:8px;font-size:9px}.hint{display:none}#driveHud{min-width:96vw;padding:8px}.drivegrid{gap:8px}.huditem{font-size:7px}.huditem b{font-size:12px}.healthbar{width:78px}}
+  @media(max-width:420px){#partsPanel{width:220px}.partgrid{gap:5px}#statsPanel{width:138px}.statrow{font-size:8px}.statrow b{font-size:9px}.topright .pill:first-child{display:none}}
+
+
+  /* v0.12 build workflow improvements */
+  .quick-parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;padding:7px;border:1px solid #35556b;border-radius:11px;background:linear-gradient(180deg,#0b1c2a,#102536)}
+  .quick-part{position:relative;min-width:0;min-height:43px;padding:5px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:8px;background:#142c3e;border:1px solid #34546b;color:#d9edf7}
+  .quick-part:hover{border-color:#62dce9;background:#1d4055}
+  .quick-part.active{border-color:#60e2ef;background:linear-gradient(145deg,#14556a,#17394e);box-shadow:0 0 0 1px #39d4e866 inset,0 0 12px #19b6d333}
+  .quick-part .quick-ico{font-size:17px;line-height:1.05}
+  .quick-part kbd{position:absolute;top:2px;right:4px;padding:1px 3px;border-radius:3px;background:#07141e;color:#82a9bd;font-size:7px;font-weight:900}
+  .quick-part .quick-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px;font-weight:850;color:#9db8c9}
+  .placement-assist{position:absolute;z-index:5;left:50%;bottom:76px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-width:min(330px,calc(100vw - 24px));max-width:min(520px,calc(100vw - 24px));padding:9px 13px;border:1px solid #3e6d7d;border-radius:12px;background:linear-gradient(135deg,rgba(9,27,39,.96),rgba(12,34,48,.94));box-shadow:0 10px 30px #0008,inset 0 1px 0 #ffffff12;backdrop-filter:blur(12px);pointer-events:none;transition:border-color .12s,background .12s}
+  .placement-assist .assist-light{width:9px;height:9px;flex:0 0 auto;border-radius:50%;background:#55dff0;box-shadow:0 0 12px #42d9f0}
+  .placement-assist .assist-copy{min-width:0;flex:1;display:grid;gap:2px}
+  .placement-assist strong{font-size:9px;letter-spacing:.11em;font-weight:950;color:#dffaff}
+  .placement-assist span{font-size:9px;line-height:1.25;color:#9dbaca;white-space:normal}
+  .placement-assist kbd{padding:4px 6px;border:1px solid #456579;border-radius:6px;background:#071722;color:#c7e9f4;font-size:9px;font-weight:900;white-space:nowrap}
+  .placement-assist.valid{border-color:#3d9d72;background:linear-gradient(135deg,rgba(8,40,34,.97),rgba(10,35,43,.95))}
+  .placement-assist.valid .assist-light{background:#6aefa4;box-shadow:0 0 12px #6aefa4}
+  .placement-assist.invalid{border-color:#a64e5a;background:linear-gradient(135deg,rgba(50,20,31,.97),rgba(35,21,32,.95))}
+  .placement-assist.invalid .assist-light{background:#ff6875;box-shadow:0 0 12px #ff6875}
+  .placement-assist.waiting{opacity:.88}
+  .partbtn:focus-visible,.quick-part:focus-visible{outline:2px solid #73e9f5;outline-offset:2px}
+  @media(max-width:760px){.quick-parts{gap:4px;padding:5px}.quick-part{min-height:38px}.quick-part .quick-name{font-size:6px}.placement-assist{bottom:62px;padding:7px 9px;min-width:min(270px,calc(100vw - 16px))}.placement-assist strong{font-size:8px}.placement-assist span{font-size:8px}}
+
+
+  /* v0.15 portable save / blueprint manager */
+  #dataShade{position:absolute;z-index:12;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#020812d9;backdrop-filter:blur(7px)}
+  .data-modal{width:min(760px,96vw);max-height:92vh;overflow:auto;padding:20px;border:1px solid #52758c;border-radius:18px;background:linear-gradient(145deg,#172d40,#0b1926);box-shadow:0 24px 90px #000b}
+  .data-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.data-head h2{margin:0;color:#eafaff;font-size:19px;letter-spacing:.02em}.data-intro{color:#a9bfce;font-size:12px;line-height:1.5;margin:9px 0 14px}
+  .data-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.data-chip{padding:6px 9px;border-radius:99px;border:1px solid #3a6278;background:#102839;color:#bceef5;font-size:10px;font-weight:800}
+  .data-layout{display:grid;grid-template-columns:minmax(220px,.82fr) minmax(280px,1.18fr);gap:13px}.data-card{min-width:0;padding:13px;border:1px solid #38566c;border-radius:13px;background:#0c1b29a8}.data-card h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#d7edf5}
+  .data-field{display:grid;gap:5px;margin:9px 0}.data-field label{font-size:10px;color:#9eb6c6;font-weight:800;letter-spacing:.05em}.data-field input,.data-field select,.data-field textarea{width:100%;min-width:0;border:1px solid #3c6076;border-radius:8px;background:#071522;color:#ecf8ff;padding:9px 10px;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}.data-field input:focus,.data-field select:focus,.data-field textarea:focus{border-color:#50d8e9;box-shadow:0 0 0 2px #39c9df26}.data-field textarea{height:190px;resize:vertical;line-height:1.45;overflow-wrap:anywhere;word-break:break-all}
+  .data-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.data-actions button{flex:1 1 auto;min-width:100px;font-size:10px;padding:9px 10px}.data-status{min-height:31px;margin-top:9px;padding:8px 9px;border:1px solid #31576b;border-radius:8px;background:#0c2735;color:#a9dbe5;font-size:10px;line-height:1.4}.data-status.error{border-color:#824b58;background:#321e2a;color:#ffc0c5}.data-note{font-size:9px;color:#839cad;line-height:1.45;margin-top:9px}
+  @media(max-width:650px){.data-layout{grid-template-columns:1fr}.data-modal{padding:13px}.data-field textarea{height:150px}#dataShade{padding:7px}}
+
+</style>
+<meta name="description" content="Block Tech Side Treads v0.25: new railgun, flak blaster, tread assemblies, repair module, radar array, and sloped armor."></head>
+<body>
+<div id="game"></div>
+<div class="topbar">
+  <div class="brand"><div class="brandmark">B</div><div>BLOCK TECH <small>GARAGE COMMAND · V0.28 HARD MODE UPDATE</small></div></div>
+  <div class="topright"><div class="pill">MODE: <b id="modeLabel">BUILD</b></div><div class="pill">CREDITS: <b id="credits">250</b></div><div class="pill">FPS: <b id="fpsReadout">--</b></div><button id="cheatOpen" class="ghost">⚡ CHAOS</button></div>
+</div>
+<div id="partsPanel" class="panel">
+  <div class="panelhead"><h2>🧰 Parts garage</h2><div class="panel-actions"><span class="sub">SELECT</span><button id="hidePartsBtn" class="ghost" type="button" title="Hide parts menu" aria-label="Hide parts menu" aria-expanded="true">−</button></div></div>
+  <div class="sub parts-intro">Choose a part, then click a block to attach it. Large batteries need support beneath every cell. Press <b>R</b> to rotate; use <b>← / →</b> to orbit.</div>
+  <div class="part-tools">
+    <label class="part-search"><span>⌕</span><input id="partSearch" type="search" placeholder="Search parts…" autocomplete="off" aria-label="Search parts"></label>
+    <div class="part-filters" id="partFilters" aria-label="Filter parts">
+      <button class="filter-btn active" type="button" data-filter="all">ALL</button>
+      <button class="filter-btn" type="button" data-filter="structure">STRUCTURE</button>
+      <button class="filter-btn" type="button" data-filter="mobility">MOBILITY</button>
+      <button class="filter-btn" type="button" data-filter="weapons">WEAPONS</button>
+      <button class="filter-btn" type="button" data-filter="power">POWER</button>
+    </div>
+    <div class="quick-parts" id="quickPartRow" aria-label="Quick select parts" title="Quick select with number keys 1–5"></div>
+  </div>
+  <div class="selected-part" id="selectedPartInfo" aria-live="polite"><div class="selected-part-icon" id="selectedPartIcon">🟧</div><div class="selected-part-copy"><strong id="selectedPartName">Chassis block</strong><span id="selectedPartMeta">1×1 · 15 credits</span></div><span class="selected-tag">ACTIVE</span></div>
+  <div class="partgrid" id="partGrid"></div>
+  <div class="part-empty" id="partEmpty">NO PARTS MATCH YOUR SEARCH</div>
+</div>
+<button id="showPartsBtn" class="ghost" type="button" title="Show parts menu" aria-label="Show parts menu">🧰 PARTS</button>
+<div id="statsPanel" class="panel">
+  <div class="panelhead"><h2>Vehicle stats</h2><span class="sub">LIVE</span></div>
+  <div class="statrow"><span>⚖️ Weight</span><b id="statWeight">0 kg</b></div>
+  <div class="statrow"><span>🛡️ Durability</span><b id="statArmor">0</b></div><div class="meter"><span id="armorMeter"></span></div>
+  <div class="statrow"><span>⚡ Energy capacity</span><b id="statEnergy">0</b></div><div class="meter"><span id="energyMeter"></span></div>
+  <div class="statrow"><span>🔋 Weapon energy cost</span><b id="statEfficiency">NORMAL</b></div>
+  <div class="statrow"><span>💥 Firepower</span><b id="statFire">0 DPS</b></div>
+  <div class="statrow"><span>🏁 Top speed</span><b id="statSpeed">0</b></div>
+  <div class="divider"></div>
+  <div class="mode-select-wrap"><label for="arenaMode">Arena mode</label><select id="arenaMode"><option value="survival">Survival</option><option value="hard">Hard · 10 enemies · 2× credits</option><option value="superHard">SUPER HARD SURVIVAL · 100× HP + damage</option><option value="timeAttack">Time Attack · 2 min</option><option value="elimination">Elimination · 7 bots</option></select><div class="mode-desc" id="arenaModeDesc">Endless waves. Defeat every wave as enemies grow stronger.</div></div><div class="sub" id="buildMessage">Build a sturdy ride. Two or more wheels recommended.</div>
+</div>
+<div id="placementAssist" class="placement-assist waiting" aria-live="polite">
+  <span class="assist-light"></span>
+  <div class="assist-copy"><strong id="placementState">READY TO BUILD</strong><span id="placementDetails">Aim at a block to preview an attachment</span></div>
+  <kbd id="placementFootprint">1×1 · R ROTATE</kbd>
+</div>
+<div id="buildFooter"><span class="hint">Click block: attach · RMB: remove · R: rotate · E: Drone Station · 1–5: quick select · ← / →: orbit · Mouse wheel: zoom</span><button id="saveBtn" class="ghost">💾 SAVE</button><button id="loadBtn" class="ghost">📂 LOAD</button><button id="dataOpenBtn" class="ghost">🔐 DATA CODE</button><button id="droneBackBtn" class="ghost" style="display:none">↩ VEHICLE GARAGE</button><button id="resetBtn" class="ghost">↺ RESET</button><button id="deployBtn" class="primary">▶ DEPLOY</button></div>
+<div id="driveHud"><div class="drivegrid"><div class="huditem">HULL HEALTH<div class="healthbar"><span id="healthFill"></span></div></div><div class="huditem">SPEED<b id="speedReadout">0</b></div><div class="huditem">WAVE<b id="waveReadout">1</b></div><div class="huditem" id="timerHud" style="display:none">TIME<b id="timerReadout">2:00</b></div><div class="huditem">ENEMIES<b id="enemyReadout">0</b></div><div class="huditem">ELIMS<b id="killsReadout">0</b></div><div class="huditem">ENERGY<b id="energyReadout">100%</b></div><div class="huditem" id="droneHudItem" style="display:none">DRONE FLEET<b id="droneEnergyReadout">—</b></div><button id="garageBtn" class="ghost">↩ GARAGE</button></div><div class="controlhint">TURRETS: AUTO-AIM AT NEARBY ENEMIES · FIRE: HOLD LEFT CLICK, SPACE OR F · MOUSE WHEEL: ZOOM</div></div>
+<div id="crosshair"></div><div id="toast"></div>
+<div id="winBanner"><h2 id="winTitle">ARENA CLEAR!</h2><p id="winText">Nice driving.</p><button id="winGarage" class="primary">BACK TO GARAGE</button></div>
+<div id="modalShade"><div class="modal"><div style="display:flex;align-items:center;justify-content:space-between"><h2>⚡ Chaos controls</h2><button id="closeModal" class="ghost">✕</button></div><p>Optional sandbox switches for your own prototype. They change only this local game.</p><div id="cheatRows"></div><div style="display:flex;justify-content:flex-end;margin-top:15px"><button id="closeModal2" class="primary">LET'S GET SILLY</button></div></div></div>
+
+<div id="dataShade" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+  <div class="data-modal">
+    <div class="data-head"><h2 id="dataTitle">🔐 GARAGE DATA VAULT</h2><button id="dataCloseBtn" class="ghost" type="button" aria-label="Close save manager">✕</button></div>
+    <p class="data-intro">Save named vehicle blueprints and turn your garage data into a portable code made of letters and numbers. Copy the code, open a newer Block Tech version, paste it here, and import to restore your builds and settings.</p>
+    <div class="data-chips"><span class="data-chip" id="dataBuildCount">0 BUILDS</span><span class="data-chip" id="dataPartCount">0 PARTS IN CURRENT BUILD</span><span class="data-chip">TRANSFER FORMAT BTX1</span></div>
+    <div class="data-layout">
+      <section class="data-card">
+        <h3>Blueprint library</h3>
+        <div class="data-field"><label for="blueprintName">BUILD NAME</label><input id="blueprintName" maxlength="36" value="My Vehicle" placeholder="Name this build"></div>
+        <div class="data-actions"><button id="saveBlueprintBtn" class="primary" type="button">＋ SAVE BUILD</button></div>
+        <div class="data-field"><label for="blueprintSelect">SAVED BUILDS</label><select id="blueprintSelect"><option value="">No saved builds yet</option></select></div>
+        <div class="data-actions"><button id="loadBlueprintBtn" type="button">↩ LOAD SELECTED</button><button id="deleteBlueprintBtn" class="danger" type="button">DELETE</button></div>
+        <p class="data-note">Blueprints are also included in your transfer code. Saving a build here adds it to your local library without removing your current vehicle.</p>
+      </section>
+      <section class="data-card">
+        <h3>Portable transfer code</h3>
+        <div class="data-field"><label for="transferCode">YOUR SAVE CODE · COPY AND KEEP IT SAFE</label><textarea id="transferCode" spellcheck="false" placeholder="Press CREATE CODE to generate your portable Block Tech save code…"></textarea></div>
+        <div class="data-actions"><button id="createCodeBtn" class="primary" type="button">⚙ CREATE CODE</button><button id="copyCodeBtn" type="button">▣ COPY CODE</button></div>
+        <div class="data-actions"><button id="importCodeBtn" class="orange" type="button">⇧ IMPORT CODE</button></div>
+        <div id="dataStatus" class="data-status" aria-live="polite">Your code includes the vehicle, each Drone Bay's separate drone design, saved blueprints, credits, selected part, quick-select parts, arena choice, and chaos settings.</div>
+        <p class="data-note">Import checks the code and its checksum before asking to replace your current garage data. Keep a copy of your code somewhere safe. Video clips/replays are not part of this prototype yet; this vault saves vehicle builds and game settings.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="startScreen"><div class="startcard"><div class="logoart">🚙⚙️💥</div><h1>BUILD IT.<br><span>BREAK STUFF.</span></h1><p>A little block-built vehicle workshop inspired by the build, drive and arena-combat loop. Make a machine, bolt on ridiculous parts, then take it for a spin. Use DATA CODE in the garage to export your builds and move them into future versions.</p><div class="startactions"><button class="primary" id="startBuild">ENTER THE GARAGE</button><button class="ghost" id="quickBuild">QUICK START</button></div><p class="disclaimer">An independent fan-made prototype. Not affiliated with NGGames or CrazyGames. Uses original placeholder 3D shapes and code.</p></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+// Block Tech-inspired garage prototype. Original code and placeholder geometry.
+// Version 0.29: 50x50 build garage, Super Hard Survival, and new high-power modular blocks. Arena size stays unchanged.
+const $ = id => document.getElementById(id);
+const BUILD_GRID_MIN=-25, BUILD_GRID_MAX=24, ARENA_RADIUS=50, ARENA_PLAYER_LIMIT=46;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9bc8db); scene.fog = new THREE.Fog(0x9bc8db, 75, 190);
+const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.1, 350);
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; $('game').appendChild(renderer.domElement);
+// Mouse-wheel camera zoom. The canvas owns the event so scrolling UI panels remains unaffected.
+const BUILD_ZOOM_MIN=7, BUILD_ZOOM_MAX=90, ARENA_ZOOM_MIN=7, ARENA_ZOOM_MAX=76;
+renderer.domElement.addEventListener('wheel',e=>{
+ if(mode!=='build'&&mode!=='droneBuild'&&mode!=='drive')return;
+ e.preventDefault();
+ const deltaPixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+ const zoomFactor=Math.exp(THREE.MathUtils.clamp(deltaPixels*.00125,-.45,.45));
+ if(mode==='build'||mode==='droneBuild')orbit.radius=THREE.MathUtils.clamp(orbit.radius*zoomFactor,BUILD_ZOOM_MIN,BUILD_ZOOM_MAX);
+ else driveCameraDistance=THREE.MathUtils.clamp(driveCameraDistance*zoomFactor,ARENA_ZOOM_MIN,ARENA_ZOOM_MAX);
+},{passive:false});
+scene.add(new THREE.HemisphereLight(0xdaf2ff,0x52694e,2.0)); const sun=new THREE.DirectionalLight(0xfff2d8,2.5); sun.position.set(-22,38,18); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-76; sun.shadow.camera.right=76; sun.shadow.camera.top=76; sun.shadow.camera.bottom=-76; scene.add(sun);
+const mat=(color,rough=.72,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const grassMat=mat(0x76b95d), arenaMat=mat(0x69747b), lineMat=mat(0xf0f0df), darkMat=mat(0x19242c), orangeMat=mat(0xf59b34,.48,.22), blueMat=mat(0x277f9b,.42,.38), steelMat=mat(0x8197a8,.42,.62), tireMat=mat(0x15191d,.96,.02), redMat=mat(0xe64d3c,.42,.3), glassMat=new THREE.MeshStandardMaterial({color:0x193e55,metalness:.42,roughness:.16,transparent:true,opacity:.9});
+const frameMat=mat(0x243443,.62,.62), chassisMat=mat(0xe18a35,.48,.34), armorMat=mat(0x778b9b,.4,.72), armorFaceMat=mat(0x9aabb6,.42,.68), trimMat=mat(0x354b5b,.46,.72), panelMat=mat(0x526b7d,.5,.55), wheelHubMat=mat(0x35c4d5,.34,.62), treadMat=mat(0x303b43,.92,.08), goldMat=mat(0xffbd57,.42,.42);
+const glowCyanMat=new THREE.MeshStandardMaterial({color:0x48e8ff,emissive:0x0b8496,emissiveIntensity:1.6,roughness:.3,metalness:.15});
+const glowAmberMat=new THREE.MeshStandardMaterial({color:0xffca63,emissive:0x9b4b08,emissiveIntensity:1.25,roughness:.35,metalness:.12});
+const healthBarBackMat=new THREE.MeshBasicMaterial({color:0x101820,depthTest:true});
+const healthBarFillMat=new THREE.MeshBasicMaterial({color:0x66ef9a,depthTest:true});
+const enemyPalettes=[
+ {body:mat(0xb84943,.42,.4),plate:mat(0xe26b51,.4,.34),glow:mat(0xffb15c,.3,.15)},
+ {body:mat(0x287b9e,.42,.42),plate:mat(0x39b8d0,.4,.34),glow:mat(0x8cf2ff,.3,.15)},
+ {body:mat(0x7251a7,.42,.42),plate:mat(0x9b77d2,.4,.34),glow:mat(0xe2bdff,.3,.15)},
+ {body:mat(0x98702e,.42,.42),plate:mat(0xd5a94a,.4,.34),glow:mat(0xffe48c,.3,.15)}
+];
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,320),grassMat); ground.rotation.x=-Math.PI/2; ground.position.y=-.25; ground.receiveShadow=true; scene.add(ground);
+const arena=new THREE.Mesh(new THREE.CircleGeometry(ARENA_RADIUS,128),arenaMat); arena.rotation.x=-Math.PI/2; arena.position.y=-.235; arena.receiveShadow=true; scene.add(arena);
+for(const r of [12.5,25,37.5,49.3]){const ring=new THREE.Mesh(new THREE.RingGeometry(r-.055,r+.055,96),new THREE.MeshBasicMaterial({color:0xf4f1d9,side:THREE.DoubleSide,transparent:true,opacity:.72}));ring.rotation.x=-Math.PI/2;ring.position.y=-.21;scene.add(ring)}
+const grid=new THREE.GridHelper(50,50,0x69a3b5,0x416477);grid.position.set(-.5,.025,-.5);grid.material.transparent=true;grid.material.opacity=.45;scene.add(grid);
+const buildPad=new THREE.Mesh(new THREE.CircleGeometry(25.0,128),mat(0x77838a,.85));buildPad.rotation.x=-Math.PI/2;buildPad.position.set(-.5,-.18,-.5);scene.add(buildPad);
+const padRing=new THREE.Mesh(new THREE.RingGeometry(24.9,25.05,128),new THREE.MeshBasicMaterial({color:0xdbe5df,side:THREE.DoubleSide}));padRing.rotation.x=-Math.PI/2;padRing.position.set(-.5,-.16,-.5);scene.add(padRing);
+const buildPlane=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide}));buildPlane.rotation.x=-Math.PI/2;buildPlane.position.set(-.5,.035,-.5);scene.add(buildPlane);
+// Live placement ghost: a green outline marks the exact snapped cell; red means invalid.
+const placementPreview=new THREE.Group();
+const previewMaterial=new THREE.LineBasicMaterial({color:0x36ff83,transparent:true,opacity:.98,depthTest:false});
+const previewFillMaterial=new THREE.MeshBasicMaterial({color:0x36ff83,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
+const previewFill=new THREE.Mesh(new THREE.BoxGeometry(.94,.72,.94),previewFillMaterial);previewFill.renderOrder=19;placementPreview.add(previewFill);
+const previewEdges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.98,.76,.98)),previewMaterial);
+previewEdges.renderOrder=20;placementPreview.add(previewEdges);
+const previewArrowGeometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.02,0),new THREE.Vector3(0,.02,-.43)]);
+const previewArrow=new THREE.Line(previewArrowGeometry,previewMaterial);previewArrow.renderOrder=21;placementPreview.add(previewArrow);
+placementPreview.visible=false;scene.add(placementPreview);
+// low, simple arena boundary blocks
+const wallGeo=new THREE.BoxGeometry(2.8,1.3,.7);for(let i=0;i<52;i++){let a=i/52*Math.PI*2;let w=new THREE.Mesh(wallGeo,mat(i%2?0x3a5968:0xd7783a));w.position.set(Math.cos(a)*(ARENA_RADIUS-.3),0.35,Math.sin(a)*(ARENA_RADIUS-.3));w.rotation.y=-a;w.castShadow=true;w.receiveShadow=true;scene.add(w)}
+
+const PARTS={
+ chassis:{name:'Chassis block',ico:'🟧',cost:15,weight:18,armor:22,kind:'block'},
+ armor:{name:'Heavy armor',ico:'🛡️',cost:25,weight:30,armor:48,kind:'armor'},
+ reinforced:{name:'Reinforced block',ico:'🔩',cost:38,weight:36,armor:72,kind:'armor'},
+ wheel:{name:'All-terrain wheel',ico:'⚫',cost:20,weight:12,armor:9,kind:'wheel'},
+ cabin:{name:'Pilot cabin',ico:'🪟',cost:35,weight:24,armor:35,kind:'cabin'},
+ gun:{name:'Machine gun',ico:'🔫',cost:45,weight:20,armor:12,dps:32,shotDamage:18,shotEnergy:2,fireInterval:.16,projectileSpeed:38,projectileColor:0xffe08a,kind:'gun'},
+ rocket:{name:'Rocket pod',ico:'🚀',cost:65,weight:28,armor:15,dps:58,shotDamage:60,shotEnergy:16,fireInterval:.78,projectileSpeed:22,projectileColor:0xff693f,kind:'rocket'},
+ cannon:{name:'Heavy cannon',ico:'💥',cost:105,weight:42,armor:20,dps:112,shotDamage:126,shotEnergy:30,fireInterval:1.12,projectileSpeed:25,projectileColor:0xff9a4d,kind:'cannon'},
+ plasma:{name:'Plasma repeater',ico:'⚡',cost:92,weight:27,armor:15,dps:132,shotDamage:33,shotEnergy:7,fireInterval:.25,projectileSpeed:34,projectileColor:0x64efff,kind:'plasma'},
+ mortar:{name:'Siege mortar',ico:'☄️',cost:125,weight:44,armor:22,dps:72,shotDamage:90,shotEnergy:24,fireInterval:1.25,projectileSpeed:19,projectileColor:0xffbd64,splash:3.4,kind:'mortar'},
+ railgun:{name:'Pulse railgun',ico:'🟣',cost:155,weight:48,armor:26,dps:116,shotDamage:180,shotEnergy:28,fireInterval:1.55,projectileSpeed:56,projectileColor:0xa88bff,kind:'railgun'},
+ flak:{name:'Flak blaster',ico:'🎯',cost:118,weight:39,armor:24,dps:88,shotDamage:42,shotEnergy:9,fireInterval:.48,projectileSpeed:27,projectileColor:0xffb34d,splash:2.6,kind:'flak'},
+ booster:{name:'Jet booster',ico:'🔥',cost:55,weight:18,armor:8,power:75,kind:'booster'},
+ track:{name:'Side tread assembly',ico:'🛞',cost:85,weight:42,armor:46,sizeX:1,sizeZ:2,kind:'track'},
+ repair:{name:'Repair module',ico:'🩹',cost:125,weight:30,armor:30,repairRate:4.5,repairEnergyUse:1.1,kind:'repair'},
+ radar:{name:'Radar array',ico:'📡',cost:105,weight:24,armor:20,radarRange:18,kind:'radar'},
+ slopeArmor:{name:'Sloped armor',ico:'🔻',cost:40,weight:29,armor:62,kind:'armor'},
+ battery:{name:'Power cell',ico:'🔋',cost:30,weight:15,armor:10,energyCap:110,kind:'battery'},
+ battery2:{name:'Dual power bank',ico:'🔋',cost:82,weight:34,armor:24,energyCap:280,sizeX:2,sizeZ:1,kind:'battery'},
+ battery4:{name:'Capacitor bank',ico:'🔋',cost:148,weight:62,armor:46,energyCap:620,sizeX:2,sizeZ:2,kind:'battery'},
+ shield:{name:'Energy shield',ico:'💠',cost:50,weight:22,armor:25,energyCap:30,kind:'shield'},
+ efficiency:{name:'Energy Optimizer',ico:'⚙️',cost:95,weight:20,armor:18,energyMultiplier:.5,kind:'efficiency'},
+ droneStation:{name:'Drone Station',ico:'🛬',cost:145,weight:52,armor:68,sizeX:2,sizeZ:1,kind:'droneStation'},
+ hypergun:{name:'Millisecond Hypergun',ico:'⚡',cost:280,weight:58,armor:32,dps:3000,shotDamage:3,shotEnergy:.06,fireInterval:.001,projectileSpeed:116,projectileColor:0x77f7ff,kind:'hypergun'},
+ annihilator:{name:'Annihilator Cannon',ico:'🌠',cost:245,weight:64,armor:38,dps:280,shotDamage:420,shotEnergy:68,fireInterval:1.5,projectileSpeed:72,projectileColor:0xffa6ee,kind:'cannon'},
+ fortressArmor:{name:'Fortress Armor',ico:'🏰',cost:115,weight:85,armor:190,kind:'armor'},
+ batteryTitan:{name:'Titan Fusion Core',ico:'🔋',cost:260,weight:78,armor:62,energyCap:1450,sizeX:2,sizeZ:2,kind:'battery'},
+ propeller:{name:'Drone Propeller',ico:'🌀',cost:58,weight:9,armor:8,kind:'propeller'},
+ droneController:{name:'Drone Controller',ico:'🎛️',cost:95,weight:18,armor:22,energyCap:160,kind:'droneController'}
+};
+let recentPartTypes=['chassis','armor','wheel','gun','battery'];
+const PORTABLE_SAVE_KEY='blocktechPortableSaveV1';
+const BLUEPRINT_LIBRARY_KEY='blocktechBlueprintLibraryV1';
+let isApplyingPortableSave=false;
+let mode='build', partsPanelVisible=true, arenaMode='survival', timeRemaining=120, selected='chassis', rotation=0, credits=250, parts=[], nextId=1, player=null, enemies=[], bullets=[], particles=[], keys={}, mouse=new THREE.Vector2(), raycaster=new THREE.Raycaster(), isDragging=false, fireHeld=false, lastPointer={x:0,y:0}, pointerOnCanvas=false, orbit={theta:.58,phi:.94,radius:22}, driveCameraDistance=Math.hypot(5.5,10.5), cameraTarget=new THREE.Vector3(0,0,0), stats={}, health=100, maxHealth=100, kills=0, arenaCreditsEarned=0, elapsed=0, enemySpawnTimer=0, toastTimer=0, energy=100;
+let activeBuildContext='vehicle', vehicleBuildContext=null, droneBuildContext=null, activeDroneStationKey=null;
+const droneBuildContexts=new Map();
+const droneRuntimes=[];
+const MAX_ACTIVE_ENEMIES=7;
+const HARD_MAX_ACTIVE_ENEMIES=10; // Hard mode has a larger enemy cap; other modes keep the original seven.
+function maxActiveEnemiesForMode(){return arenaMode==='hard'?HARD_MAX_ACTIVE_ENEMIES:MAX_ACTIVE_ENEMIES;}
+let waveNumber=1, waveEnemyCount=4, enemyHealthUpgradeLevel=0, enemyDamageUpgradeLevel=0, upgradePhase='health', upgradeStep=0;
+// Each mounted weapon tracks a nearby enemy in vehicle-relative coordinates.
+// This prevents vehicle yaw from being counted twice in the turret's aim calculation.
+const weaponReadyAt=new Map();
+const weaponTargets=new Map();
+const TURRET_MAX_ARC=THREE.MathUtils.degToRad(72);
+const TURRET_TURN_RATE=3.8;
+const TURRET_MAX_RANGE=46;
+const DRONE_TURRET_MAX_PITCH=THREE.MathUtils.degToRad(68);
+const cheats={infinite:false,turbo:false,mega:false,giant:false,magnet:false};
+let partMeshes=new Map();
+let cachedPartMeshObjects=[],partMeshListDirty=true;
+let cachedPlayerWeapons=[],cachedBoosters=[];
+const weaponNextScanAt=new Map();
+const BULLET_POOL_LIMIT=1200,PARTICLE_POOL_LIMIT=1800;
+const MAX_BULLET_INSTANCES_PER_COLOR=8192,MAX_PARTICLE_INSTANCES_PER_COLOR=3072;
+const bulletPool=[],particlePool=[],projectileMaterials=new Map(),particleMaterials=new Map();
+const projectileGroups=new Map(),particleGroups=new Map();
+const projectileGeometry=new THREE.SphereGeometry(1,8,8),particleGeometry=new THREE.BoxGeometry(1,1,1);
+const instanceTransformScratch=new THREE.Object3D();
+const enemyBillboardQuat=new THREE.Quaternion(),mountInverseScratch=new THREE.Matrix4();
+const turretAimResultScratch={yaw:0,distance:0,valid:false};
+const aimPointScratch=new THREE.Vector3(),muzzleScratch=new THREE.Vector3(),shotDirectionScratch=new THREE.Vector3(),aimPointScratchQuaternion=new THREE.Quaternion();
+const enemyShotOriginScratch=new THREE.Vector3(),enemyShotDirectionScratch=new THREE.Vector3();
+const bulletStartScratch=new THREE.Vector3(),bulletSegmentScratch=new THREE.Vector3();
+const boosterWorldScratch=new THREE.Vector3(),cameraPositionScratch=new THREE.Vector3(),cameraOffsetScratch=new THREE.Vector3(),cameraLookScratch=new THREE.Vector3();
+const faceNormalScratch=new THREE.Vector3();
+const droneDockScratch=new THREE.Vector3(),droneGoalScratch=new THREE.Vector3(),droneDeltaScratch=new THREE.Vector3();
+const droneDockOffsetScratch=new THREE.Vector3(0,.95,0),droneReturnOffsetScratch=new THREE.Vector3(0,1,0),droneLaunchOffsetScratch=new THREE.Vector3(0,1.15,0);
+const DRONE_AIM_INTERVAL=1/30,DRONE_TARGET_RESCAN_INTERVAL=.24,DRONE_HUD_INTERVAL=.2;
+let droneHudAccumulator=0,lastDroneHudText='';
+let placementPreviewAccumulator=0,hudRefreshAccumulator=0,lastTimerText='2:00',lowEnergyToastAt=0;
+function getPartMeshObjects(){if(partMeshListDirty){cachedPartMeshObjects=Array.from(partMeshes.values());partMeshListDirty=false;}return cachedPartMeshObjects;}
+function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2.3}
+function setPartsPanelVisible(visible){partsPanelVisible=!!visible;const inBuild=mode==='build'||mode==='droneBuild';$('partsPanel').style.display=inBuild&&partsPanelVisible?'block':'none';$('showPartsBtn').style.display=inBuild&&!partsPanelVisible?'inline-flex':'none';$('hidePartsBtn').setAttribute('aria-expanded',String(partsPanelVisible));}
+function makeBox(w,h,d,material,x=0,y=0,z=0,parent){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(parent)parent.add(o);return o}
+function makeBolt(parent,x,y,z,material=darkMat,r=.045){
+ const bolt=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),material);bolt.position.set(x,y,z);bolt.castShadow=true;parent.add(bolt);return bolt;
+}
+function isWeaponType(type){return ['gun','rocket','cannon','plasma','mortar','railgun','flak','hypergun','annihilator'].includes(type)}
+function isDroneOnlyPart(type){return type==='propeller'||type==='droneController'}
+function isPartAllowedInCurrentBuild(type){return activeBuildContext==='drone'?['chassis','armor','reinforced','fortressArmor','slopeArmor','gun','rocket','cannon','plasma','mortar','railgun','flak','hypergun','annihilator','battery','battery2','battery4','batteryTitan','shield','efficiency','propeller','droneController'].includes(type):!isDroneOnlyPart(type)}
+function getBaseFootprint(type){const d=PARTS[type]||{};return {w:d.sizeX||1,d:d.sizeZ||1}}
+function getFootprint(type,rot=0){const base=getBaseFootprint(type);const quarter=Math.round((rot||0)/(Math.PI/2));return Math.abs(quarter)%2?{w:base.d,d:base.w}:base}
+function partOccupiesCell(part,x,z){const fp=getFootprint(part.type,part.rot||0);return x>=part.x&&x<part.x+fp.w&&z>=part.z&&z<part.z+fp.d}
+function getPartCenter(part){const fp=getFootprint(part.type,part.rot||0);return {x:part.x+(fp.w-1)/2,z:part.z+(fp.d-1)/2}}
+function createPartMesh(p){
+ const g=new THREE.Group();const center=getPartCenter(p);if(p.type==='track'&&p.sideX){g.position.set(p.x-p.sideX*1.43,.55,center.z);g.rotation.set(0,0,-p.sideX*Math.PI/2);}else{g.position.set(center.x,p.groundPlacement ? -0.755 : 0,center.z);g.rotation.y=p.rot||0;}
+ if(p.type==='wheel'){
+   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.34,24),tireMat);tire.rotation.z=Math.PI/2;tire.position.y=.44;tire.castShadow=true;tire.receiveShadow=true;g.add(tire);
+   // Chunky traction blocks around the tire shoulder.
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const tread=makeBox(.35,.105,.13,treadMat,0,.44+Math.cos(a)*.405,Math.sin(a)*.405,g);tread.rotation.x=a;}
+   for(const side of [-1,1]){
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(.285,.035,8,20),trimMat);ring.rotation.y=Math.PI/2;ring.position.set(side*.178,.44,0);g.add(ring);
+     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.37,16),wheelHubMat);hub.rotation.z=Math.PI/2;hub.position.y=.44;g.add(hub);
+     const cap=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.39,12),goldMat);cap.rotation.z=Math.PI/2;cap.position.set(side*.015,.44,0);g.add(cap);
+     for(let j=0;j<6;j++){const a=j/6*Math.PI*2;makeBolt(g,side*.205,.44+Math.cos(a)*.15,Math.sin(a)*.15,frameMat,.025)}
+   }
+ } else if(p.type==='cabin'){
+   makeBox(.96,.14,.96,frameMat,0,.86,0,g);
+   makeBox(.86,.48,.84,chassisMat,0,1.13,0,g);
+   makeBox(.7,.31,.055,glassMat,0,1.16,-.455,g);
+   makeBox(.1,.34,.9,trimMat,-.43,1.15,0,g);makeBox(.1,.34,.9,trimMat,.43,1.15,0,g);
+   makeBox(.62,.075,.62,armorFaceMat,0,1.42,0,g);
+   makeBox(.36,.04,.1,glowCyanMat,0,1.47,-.23,g);
+   for(const x of [-.31,.31]){makeBox(.12,.09,.045,glowAmberMat,x,.92,-.47,g);makeBolt(g,x,1.43,-.28,darkMat,.035)}
+ } else if(isWeaponType(p.type)){
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.43,.47,.16,20),frameMat);base.position.y=.88;base.castShadow=true;g.add(base);
+   makeBox(.82,.12,.82,trimMat,0,.95,0,g);
+   const turretPivot=new THREE.Group();turretPivot.position.set(0,.99,0);g.add(turretPivot);
+   // Drone weapons use two axes: turretPivot handles left/right yaw, while
+   // turretPitchPivot handles up/down elevation. Vehicle weapons retain their
+   // original single-axis hierarchy and aiming behavior.
+   const turretArt=activeBuildContext==='drone'?new THREE.Group():turretPivot;
+   if(activeBuildContext==='drone')turretPivot.add(turretArt);
+   const isRed=['rocket','mortar','flak'].includes(p.type),isPlasma=p.type==='plasma',isRail=p.type==='railgun',isHyper=p.type==='hypergun',isAnnihilator=p.type==='annihilator',isHeavy=p.type==='cannon'||isRail||isAnnihilator;
+   const turretBody=isPlasma?blueMat:(isRail?steelMat:(isRed?redMat:armorMat));
+   makeBox(.72,.23,.72,turretBody,0,.025,0,turretArt);
+   makeBox(.5,.09,.55,isPlasma?glowCyanMat:(isRed?goldMat:panelMat),0,.18,.02,turretArt);
+   makeBox(.13,.16,.62,trimMat,-.34,.02,0,turretArt);makeBox(.13,.16,.62,trimMat,.34,.02,0,turretArt);
+   if(isHyper){
+     for(const x of [-.25,0,.25]){
+       const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,1.28,12),x===0?glowCyanMat:steelMat);barrel.rotation.x=Math.PI/2;barrel.position.set(x,.07,-.62);barrel.castShadow=true;turretArt.add(barrel);
+       const muzzle=new THREE.Mesh(new THREE.TorusGeometry(.095,.026,7,14),goldMat);muzzle.position.set(x,.07,-1.28);turretArt.add(muzzle);
+       makeBox(.13,.09,.09,glowCyanMat,x,.07,-.2,turretArt);
+     }
+     makeBox(.58,.07,.18,glowAmberMat,0,.22,.02,turretArt);
+   }else if(p.type==='gun'||isHeavy){
+     const radius=isRail?.15:(isAnnihilator?.24:(isHeavy?.205:.115)),length=isRail?1.52:(isAnnihilator?1.55:(isHeavy?1.22:1.0));
+     const barrel=new THREE.Mesh(new THREE.CylinderGeometry(radius*.86,radius,length,16),isRail?blueMat:(isAnnihilator?glowCyanMat:(isHeavy?steelMat:darkMat)));barrel.rotation.x=Math.PI/2;barrel.position.set(0,.065,isRail?-.79:(isHeavy?-.66:-.55));barrel.castShadow=true;turretArt.add(barrel);
+     for(const z of (isRail?[-.32,-.58,-.84,-1.1,-1.35]:(isHeavy?[-.35,-.72,-1.05]:[-.38,-.68,-.84]))){const band=new THREE.Mesh(new THREE.TorusGeometry(radius*1.05,.025,7,16),isRail?glowCyanMat:goldMat);band.position.set(0,.065,z);turretArt.add(band)}
+     const muzzle=new THREE.Mesh(new THREE.CylinderGeometry(radius*1.22,radius*1.22,.11,16),isRail||isAnnihilator?glowCyanMat:frameMat);muzzle.rotation.x=Math.PI/2;muzzle.position.set(0,.065,isRail?-1.58:(isHeavy?-1.3:-1.06));turretArt.add(muzzle);
+     makeBox(.34,.055,.09,(isRail||isPlasma)?glowCyanMat:(isHeavy?glowAmberMat:glowCyanMat),0,.18,-.23,turretArt);
+   }else if(isPlasma){
+     for(const x of [-.19,.19]){
+       const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.92,14),glowCyanMat);barrel.rotation.x=Math.PI/2;barrel.position.set(x,.07,-.55);turretArt.add(barrel);
+       const muzzle=new THREE.Mesh(new THREE.TorusGeometry(.115,.025,8,16),steelMat);muzzle.position.set(x,.07,-1.02);turretArt.add(muzzle);
+     }
+     makeBox(.4,.08,.2,glowCyanMat,0,.25,.02,turretArt);
+   }else{
+     // Rocket pods and siege mortars use armored launch tubes.
+     const tubeXs=p.type==='mortar'?[-.16,.16]:(p.type==='flak'?[-.26,0,.26]:[-.23,.23]);
+     const tubeYs=p.type==='mortar'?[.035]:(p.type==='flak'?[-.015,.13]:[-.035,.115]);
+     for(const x of tubeXs)for(const y of tubeYs){
+       const tubeRadius=p.type==='mortar'?.15:(p.type==='flak'?.082:.115),tubeLength=p.type==='mortar'?.86:(p.type==='flak'?.62:.68);
+       const tube=new THREE.Mesh(new THREE.CylinderGeometry(tubeRadius,tubeRadius*1.2,tubeLength,12),steelMat);tube.rotation.x=Math.PI/2;tube.position.set(x,y,p.type==='mortar'?- .58:(p.type==='flak'?-.48:-.52));tube.castShadow=true;turretArt.add(tube);
+       const rim=new THREE.Mesh(new THREE.TorusGeometry(tubeRadius*1.15,.022,7,14),goldMat);rim.position.set(x,y,p.type==='mortar'?-1.02:(p.type==='flak'?-.82:-.865));turretArt.add(rim);
+     }
+     makeBox(.42,.055,.1,isPlasma?glowCyanMat:glowAmberMat,0,.19,-.23,turretArt);
+   }
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,8,22),goldMat);ring.position.y=.15;ring.rotation.x=Math.PI/2;turretArt.add(ring);
+   g.userData.turretPivot=turretPivot;
+   if(activeBuildContext==='drone')g.userData.turretPitchPivot=turretArt;
+ } else if(p.type==='droneStation'){
+   const fp=getBaseFootprint(p.type),w=fp.w*.94,d=fp.d*.94;
+   makeBox(w,.16,d,frameMat,0,.87,0,g);makeBox(w*.9,.34,d*.88,steelMat,0,1.09,0,g);
+   makeBox(w*.74,.06,d*.68,blueMat,0,1.29,0,g);
+   for(const x of [-w*.36,w*.36]){makeBox(.12,.46,d*.72,goldMat,x,1.35,0,g);makeBox(.08,.08,d*.72,glowCyanMat,x,1.57,0,g)}
+   makeBox(w*.58,.08,.14,glowCyanMat,0,1.48,-d*.34,g);makeBox(w*.58,.08,.14,glowAmberMat,0,1.48,d*.34,g);
+   const dockMark=new THREE.Mesh(new THREE.TorusGeometry(.28,.035,8,20),glowCyanMat);dockMark.rotation.x=Math.PI/2;dockMark.position.set(0,1.5,0);g.add(dockMark);
+   for(const x of [-w*.42,w*.42])for(const z of [-d*.38,d*.38])makeBolt(g,x,1.0,z,goldMat,.04);
+ } else if(p.type==='propeller'){
+   makeBox(.72,.13,.72,frameMat,0,.86,0,g);makeBox(.48,.24,.48,steelMat,0,1.03,0,g);
+   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.3,12),goldMat);mast.position.y=1.27;g.add(mast);
+   const rotor=new THREE.Group();rotor.position.y=1.43;g.add(rotor);
+   makeBox(.11,.07,.12,glowCyanMat,0,0,0,rotor);
+   for(let i=0;i<4;i++){const blade=new THREE.Group();blade.rotation.y=i*Math.PI/2;rotor.add(blade);makeBox(.13,.045,.79,i%2?blueMat:glowCyanMat,0,0,-.42,blade);makeBox(.2,.055,.16,goldMat,0,0,-.82,blade)}
+   g.userData.propellerRotor=rotor;
+   for(const x of [-.28,.28])for(const z of [-.28,.28])makeBolt(g,x,.94,z,glowAmberMat,.03);
+ } else if(p.type==='droneController'){
+   makeBox(.9,.14,.9,frameMat,0,.86,0,g);makeBox(.72,.44,.72,steelMat,0,1.12,0,g);
+   makeBox(.53,.28,.08,glowCyanMat,0,1.17,-.37,g);makeBox(.53,.28,.08,blueMat,0,1.17,.37,g);
+   const ctrlCore=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),glowCyanMat);ctrlCore.position.y=1.43;g.add(ctrlCore);
+   const ctrlRing=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,8,24),goldMat);ctrlRing.position.y=1.43;g.add(ctrlRing);
+   for(const x of [-.32,.32]){makeBox(.07,.28,.08,trimMat,x,1.17,0,g);makeBolt(g,x,1.4,-.28,goldMat,.03)}
+ } else if(p.type==='track'){
+   // Long tread cassette: one 1x2 module represents a complete side-track unit.
+   const fp=getBaseFootprint(p.type),w=fp.w*.92,d=fp.d*.94;
+   makeBox(w,.14,d,frameMat,0,.86,0,g);makeBox(w*.82,.3,d*.88,steelMat,0,1.05,0,g);
+   for(const side of [-1,1]){
+     const x=side*w*.34;makeBox(.16,.28,d*.98,darkMat,x,1.08,0,g);
+     for(let i=0;i<9;i++){const z=-d*.43+i*(d*.86/8);makeBox(.19,.075,.14,i%2?goldMat:trimMat,x,1.25,z,g);}
+     const endA=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.18,12),wheelHubMat);endA.rotation.z=Math.PI/2;endA.position.set(x,1.08,-d*.43);g.add(endA);
+     const endB=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.18,12),wheelHubMat);endB.rotation.z=Math.PI/2;endB.position.set(x,1.08,d*.43);g.add(endB);
+   }
+   makeBox(w*.48,.08,d*.7,panelMat,0,1.25,0,g);makeBox(w*.28,.035,.12,glowCyanMat,0,1.3,-d*.28,g);
+   for(const x of [-w*.38,w*.38])for(const z of [-d*.42,d*.42])makeBolt(g,x,.94,z,goldMat,.035);
+ } else if(p.type==='repair'){
+   makeBox(.92,.14,.92,frameMat,0,.86,0,g);makeBox(.78,.42,.78,steelMat,0,1.11,0,g);
+   makeBox(.56,.32,.09,blueMat,0,1.17,-.36,g);makeBox(.56,.32,.09,blueMat,0,1.17,.36,g);
+   makeBox(.18,.52,.1,glowCyanMat,0,1.36,-.43,g);makeBox(.52,.18,.1,glowCyanMat,0,1.36,-.43,g);
+   const repairCore=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),glowCyanMat);repairCore.position.set(0,1.42,0);g.add(repairCore);
+   for(const x of [-.32,.32]){makeBox(.08,.34,.08,goldMat,x,1.2,0,g);makeBolt(g,x,1.48,-.27,glowAmberMat,.03)}
+ } else if(p.type==='radar'){
+   makeBox(.9,.14,.9,frameMat,0,.86,0,g);makeBox(.68,.22,.68,steelMat,0,1.02,0,g);
+   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,.62,12),goldMat);mast.position.y=1.42;g.add(mast);
+   const dish=new THREE.Group();dish.position.set(0,1.72,0);g.add(dish);
+   const dishMesh=new THREE.Mesh(new THREE.SphereGeometry(.43,18,12,0,Math.PI*2,0,Math.PI*.55),glowCyanMat);dishMesh.rotation.x=Math.PI;dish.add(dishMesh);
+   makeBox(.09,.14,.09,glowAmberMat,0,.12,-.24,dish);
+   g.userData.radarDish=dish;
+   for(const x of [-.3,.3])makeBolt(g,x,1.12,-.3,glowCyanMat,.035);
+ } else if(p.type==='booster'){
+   makeBox(.72,.16,.72,frameMat,0,.86,0,g);
+   const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.78,16),steelMat);body.rotation.x=Math.PI/2;body.position.set(0,.99,.02);body.castShadow=true;g.add(body);
+   const collar=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.1,16),goldMat);collar.rotation.x=Math.PI/2;collar.position.set(0,.99,.37);g.add(collar);
+   const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,.22,16),frameMat);nozzle.rotation.x=Math.PI/2;nozzle.position.set(0,.99,.5);g.add(nozzle);
+   const core=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.07,12),glowCyanMat);core.rotation.x=Math.PI/2;core.position.set(0,.99,.62);g.add(core);
+   for(const x of [-.26,.26])makeBolt(g,x,.9,-.24,goldMat,.04);
+ } else if(p.type==='efficiency'){
+   // Energy Optimizer: a compact power-conditioning module with a visible cyan core.
+   makeBox(.9,.14,.9,frameMat,0,.86,0,g);
+   makeBox(.78,.48,.78,steelMat,0,1.14,0,g);
+   makeBox(.62,.36,.62,blueMat,0,1.2,0,g);
+   makeBox(.48,.24,.055,glowCyanMat,0,1.22,-.34,g);
+   makeBox(.48,.24,.055,glowCyanMat,0,1.22,.34,g);
+   for(const x of [-.31,-.16,.16,.31]){
+     makeBox(.055,.36,.7,trimMat,x,1.15,0,g);
+     makeBolt(g,x,1.48,-.3,goldMat,.027);
+     makeBolt(g,x,1.48,.3,goldMat,.027);
+   }
+   const optimizerCore=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.16,16),glowCyanMat);
+   optimizerCore.position.set(0,1.48,0);optimizerCore.castShadow=true;g.add(optimizerCore);
+   const optimizerRing=new THREE.Mesh(new THREE.TorusGeometry(.25,.035,8,24),goldMat);
+   optimizerRing.position.set(0,1.49,0);optimizerRing.rotation.x=Math.PI/2;g.add(optimizerRing);
+   makeBox(.28,.045,.06,glowAmberMat,0,1.62,0,g);
+ } else if(p.type==='battery'||p.type==='battery2'||p.type==='battery4'||p.type==='batteryTitan'||p.type==='shield'){
+   const baseFp=getBaseFootprint(p.type),w=baseFp.w*.94,d=baseFp.d*.94;
+   makeBox(w,.14,d,frameMat,0,.86,0,g);
+   const coreMat=p.type==='shield'?glowCyanMat:blueMat;
+   makeBox(w*.82,.68,d*.8,coreMat,0,1.25,0,g);
+   makeBox(w*.68,.5,.045,p.type==='shield'?lineMat:glowAmberMat,0,1.25,-d*.405,g);
+   const bars=Math.max(3,Math.round(baseFp.w*2));
+   for(let i=0;i<bars;i++){
+     const x=(i-(bars-1)/2)*(w/bars*.72);
+     makeBox(.07,.49,.055,p.type==='shield'?goldMat:glowCyanMat,x,1.25,-d*.43,g);
+   }
+   // Segment seams make multi-cell power units read as larger modular equipment.
+   if(baseFp.w>1)for(let x=-baseFp.w/2+1;x<baseFp.w/2;x++)makeBox(.035,.58,d*.79,trimMat,x,1.25,0,g);
+   if(baseFp.d>1)for(let z=-baseFp.d/2+1;z<baseFp.d/2;z++)makeBox(w*.79,.58,.035,trimMat,0,1.25,z,g);
+   makeBox(w*.9,.07,d*.9,trimMat,0,1.61,0,g);
+   for(const x of [-w*.42,w*.42])for(const z of [-d*.42,d*.42])makeBolt(g,x,1.65,z,goldMat,.04);
+   for(let x=-w*.3;x<=w*.3+.001;x+=.3)makeBox(.06,.07,.08,glowCyanMat,x,.96,d*.44,g);
+ } else {
+   if(p.type==='slopeArmor'){
+     makeBox(.98,.14,.98,frameMat,0,.15,0,g);
+     const wedge=makeBox(.92,.68,.92,armorMat,0,.52,0,g);wedge.rotation.x=-.28;
+     const face=makeBox(.72,.38,.055,armorFaceMat,0,.58,-.47,g);face.rotation.x=-.28;
+     const trimL=makeBox(.12,.44,.065,goldMat,-.34,.57,-.48,g);trimL.rotation.x=-.28;
+     const trimR=makeBox(.12,.44,.065,goldMat,.34,.57,-.48,g);trimR.rotation.x=-.28;
+     makeBox(.55,.055,.06,glowAmberMat,0,.86,-.3,g);
+     for(const x of [-.34,.34])for(const z of [-.34,.34])makeBolt(g,x,.91,z,goldMat,.04);
+   }else if(p.type==='armor'||p.type==='reinforced'||p.type==='fortressArmor'){
+     const reinforced=p.type==='reinforced'||p.type==='fortressArmor';
+     makeBox(.98,.16,.98,frameMat,0,.15,0,g);
+     makeBox(.93,.7,.93,reinforced?goldMat:armorMat,0,.54,0,g);
+     makeBox(.68,.48,.055,reinforced?armorFaceMat:armorFaceMat,0,.52,-.49,g);
+     makeBox(.13,.48,.065,reinforced?goldMat:trimMat,-.29,.52,-.52,g);makeBox(.13,.48,.065,reinforced?goldMat:trimMat,.29,.52,-.52,g);
+     makeBox(.42,.07,.025,reinforced?glowAmberMat:goldMat,0,.52,-.56,g);
+     makeBox(.7,.06,.06,panelMat,0,.87,0,g);
+     for(const x of [-.34,.34])for(const z of [-.34,.34])makeBolt(g,x,.91,z,reinforced?glowAmberMat:goldMat,.04);
+   }else{
+     makeBox(.98,.14,.98,frameMat,0,.14,0,g);
+     makeBox(.92,.56,.92,chassisMat,0,.48,0,g);
+     makeBox(.7,.055,.7,goldMat,0,.79,0,g);
+     makeBox(.56,.035,.56,panelMat,0,.824,0,g);
+     makeBox(.1,.35,.04,trimMat,-.46,.46,0,g);makeBox(.1,.35,.04,trimMat,.46,.46,0,g);
+     makeBox(.66,.28,.035,armorFaceMat,0,.48,-.48,g);
+     makeBox(.32,.055,.045,glowCyanMat,0,.49,-.51,g);
+     for(const x of [-.34,.34])for(const z of [-.34,.34])makeBolt(g,x,.76,z,frameMat,.035);
+   }
+ }
+ g.userData.partId=p.id;return g;
+}
+function addPart(type,x,z,rot=0,free=false,groundPlacement=false,sideX=0){
+ if(!PARTS[type]||!isPartAllowedInCurrentBuild(type)||(activeBuildContext==='drone'&&type==='droneStation')){if(!free)showToast(activeBuildContext==='drone'?'Drone Station belongs on the main vehicle.':'Propellers and Drone Controllers can only be built inside a Drone Station.');return false;}
+ groundPlacement=!!groundPlacement&&activeBuildContext==='drone'&&type==='droneController';
+ const layer=groundPlacement?2:getLayer(type),cellX=Math.round(x),cellZ=Math.round(z),normalizedSideX=type==='track'?Math.sign(Number(sideX)||0):0;
+ const p={id:nextId++,type,x:cellX,z:cellZ,rot:type==='track'?0:rot,layer,groundPlacement,sideX:normalizedSideX};
+ if(layer===3){if(!normalizedSideX){if(!free)showToast('Tread assemblies must be mounted on a left or right vehicle side.');return false}const supportX=cellX-normalizedSideX,fp=getFootprint(type,0);for(let dz=0;dz<fp.d;dz++){if(!hasSupportAt(supportX,cellZ+dz)){if(!free)showToast('A side tread needs two chassis or armor blocks behind it.');return false}}}
+ if(layer===1){const fp=getFootprint(type,rot);for(let dx=0;dx<fp.w;dx++)for(let dz=0;dz<fp.d;dz++){if(!hasSupportAt(cellX+dx,cellZ+dz)){if(!free)showToast('Nope — every cell under this part needs a chassis or armor block.');return false}}}
+ if(!free){if(credits<PARTS[type].cost){showToast('Not enough credits for that part.');return false}credits-=PARTS[type].cost}
+ // Ground-mounted Drone Controllers need a clear floor cell; mounted parts use their normal layer/support rules.
+ const occupied=groundPlacement?parts.some(q=>partOccupiesCell(q,cellX,cellZ)):!placementCellAvailable(type,cellX,cellZ,layer,rot);
+ if(occupied){if(!free)credits+=PARTS[type].cost;showToast(groundPlacement?'That floor tile is occupied. Choose an open patch of ground.':'That footprint overlaps another part.');return false}
+ parts.push(p);const mesh=createPartMesh(p);player.add(mesh);partMeshes.set(p.id,mesh);partMeshListDirty=true;if(type==='droneStation'){ensureDroneBuildContext(p);if(!free)showToast('Drone Station installed with a ready-to-fly starter drone. Press E to customize it.');}refreshStats();updateCredits();persistLocalSnapshot();return true;
+}
+function removePartAt(x,z){let best=-1,dist=1.05;for(let i=0;i<parts.length;i++){const d=Math.hypot(parts[i].x-x,parts[i].z-z);if(d<dist||(Math.abs(d-dist)<.001&&best>=0&&(parts[i].layer||0)>(parts[best].layer||0))){best=i;dist=d}}if(best>=0)removePartById(parts[best].id)}
+function removePartById(id,cascade=true){
+ const i=parts.findIndex(p=>p.id===id);if(i<0)return;
+ const p=parts.splice(i,1)[0];const m=partMeshes.get(p.id);if(m){player.remove(m);disposeGroup(m);partMeshes.delete(p.id);partMeshListDirty=true}
+ if(p.type==='droneStation'){const key=droneStationKey(p),ctx=droneBuildContexts.get(key);if(ctx){ctx.player.visible=false;scene.remove(ctx.player);for(const child of ctx.player.children)disposeGroup(child);droneBuildContexts.delete(key);if(droneBuildContext===ctx)droneBuildContext=null;} }
+ // Removing a support also removes everything mounted on top of it, so nothing floats.
+ if(cascade&&isSupportType(p.type)){const mounted=parts.filter(q=>getLayer(q.type)===1&&partOccupiesCell(q,p.x,p.z)).map(q=>q.id);const sideTreads=parts.filter(q=>q.type==='track'&&(q.x-(q.sideX||0)===p.x)&&p.z>=q.z&&p.z<q.z+getFootprint('track',0).d).map(q=>q.id);for(const childId of [...mounted,...sideTreads])removePartById(childId,false)}
+ credits+=Math.floor(PARTS[p.type].cost*.55);refreshStats();updateCredits();persistLocalSnapshot();showToast(isSupportType(p.type)?'Block and unsupported attachments removed · partial refund':'Part removed · partial refund');
+}
+function disposeGroup(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
+function clearVehicle(){for(const c of [...player.children]){player.remove(c);if(c.userData.partId)disposeGroup(c)}partMeshes.clear();partMeshListDirty=true;parts.length=0;nextId=1}
+function createDefault(){clearVehicle();addPart('chassis',0,0,0,true);addPart('chassis',0,-1,0,true);addPart('chassis',0,1,0,true);addPart('armor',0,2,0,true);addPart('wheel',-1,-1,0,true);addPart('wheel',1,-1,0,true);addPart('wheel',-1,1,0,true);addPart('wheel',1,1,0,true);addPart('cabin',0,0,0,true);addPart('gun',0,-1,0,true);addPart('battery',0,1,0,true);refreshStats()}
+player=new THREE.Group();scene.add(player);createDefault();
+function captureBuildContext(){return {parts,player,partMeshes,nextId,stats,cachedPlayerWeapons,cachedBoosters,cachedPartMeshObjects,partMeshListDirty};}
+function activateBuildContext(ctx){parts=ctx.parts;player=ctx.player;partMeshes=ctx.partMeshes;nextId=ctx.nextId;stats=ctx.stats;cachedPlayerWeapons=ctx.cachedPlayerWeapons;cachedBoosters=ctx.cachedBoosters;cachedPartMeshObjects=ctx.cachedPartMeshObjects;partMeshListDirty=ctx.partMeshListDirty;}
+vehicleBuildContext=captureBuildContext();
+function droneStationKey(station){return `${Math.round(station.x)},${Math.round(station.z)},${Math.round((station.rot||0)/(Math.PI/2))%4}`;}
+function makeDroneBuildContext(){const group=new THREE.Group();group.visible=false;scene.add(group);return {parts:[],player:group,partMeshes:new Map(),nextId:1,stats:{},cachedPlayerWeapons:[],cachedBoosters:[],cachedPartMeshObjects:[],partMeshListDirty:true};}
+function addStarterDroneParts(){
+ // A compact 3x3 starter frame: four corner propellers, a central controller,
+ // a forward-facing machine gun, and a battery so the bay is useful immediately.
+ const baseCells=[];for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++)baseCells.push([x,z]);
+ for(const [x,z] of baseCells)addPart('chassis',x,z,0,true);
+ for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])addPart('propeller',x,z,0,true);
+ addPart('droneController',0,0,0,true);
+ addPart('gun',0,-1,0,true);
+ addPart('battery',0,1,0,true);
+}
+function ensureDroneBuildContext(station){
+ if(!station||station.type!=='droneStation')return null;
+ const key=droneStationKey(station);let ctx=droneBuildContexts.get(key);if(ctx)return ctx;
+ const saved=captureBuildContext(),priorApplying=isApplyingPortableSave,priorType=activeBuildContext;
+ isApplyingPortableSave=true;ctx=makeDroneBuildContext();
+ try{
+   activateBuildContext(ctx);activeBuildContext='drone';
+   addStarterDroneParts();
+   ctx=captureBuildContext();ctx.player.visible=false;droneBuildContexts.set(key,ctx);
+ }finally{
+   activateBuildContext(saved);activeBuildContext=priorType;isApplyingPortableSave=priorApplying;
+   refreshStats();
+ }
+ return ctx;
+}
+function enterDroneWorkshop(){if(mode!=='build'||activeBuildContext!=='vehicle')return;const hovered=getHoveredPartUnderPointer();if(!hovered||hovered.type!=='droneStation'){showToast('Point at a Drone Station and press E to enter its workshop.');return;}const station=parts.find(p=>p.id===hovered.id&&p.type==='droneStation');if(!station)return;const ctx=ensureDroneBuildContext(station);if(!ctx)return;vehicleBuildContext=captureBuildContext();vehicleBuildContext.player.visible=false;activeDroneStationKey=droneStationKey(station);droneBuildContext=ctx;activateBuildContext(ctx);activeBuildContext='drone';mode='droneBuild';player.visible=true;player.position.set(0,0,0);player.rotation.set(0,0,0);player.scale.setScalar(1);orbit.radius=13;selected='chassis';rotation=0;renderQuickParts();document.querySelectorAll('.partbtn').forEach(n=>n.classList.toggle('selected',n.dataset.type===selected));filterPartPalette();updateSelectedPartUI();$('modeLabel').textContent='DRONE BAY · '+(parts.filter(p=>p.type==='droneStation').findIndex(p=>droneStationKey(p)===activeDroneStationKey)+1);$('statsPanel').querySelector('.panelhead h2').textContent='Drone stats';$('arenaMode').closest('.mode-select-wrap').style.display='none';$('deployBtn').style.display='none';$('saveBtn').style.display='none';$('loadBtn').style.display='none';$('dataOpenBtn').style.display='none';$('resetBtn').style.display='none';$('droneBackBtn').style.display='inline-block';$('buildFooter').querySelector('.hint').textContent='DRONE BAY · Click blocks to attach · Drone Controller can be placed on open ground · R rotate · E / ESC return';$('buildMessage').textContent='Starter drone included: Drone Controller, four Propellers, battery, and machine gun. Customize this bay without changing any other Drone Station.';setPartsPanelVisible(true);refreshStats();showToast('Entered Drone Bay '+(parts.filter(p=>p.type==='droneStation').findIndex(p=>droneStationKey(p)===activeDroneStationKey)+1)+'. Your starter drone is ready to customize.');}
+function exitDroneWorkshop(){if(mode!=='droneBuild')return;droneBuildContext=captureBuildContext();droneBuildContext.player.visible=false;if(activeDroneStationKey)droneBuildContexts.set(activeDroneStationKey,droneBuildContext);activateBuildContext(vehicleBuildContext);activeBuildContext='vehicle';activeDroneStationKey=null;mode='build';player.visible=true;player.position.set(0,0,0);player.rotation.set(0,0,0);player.scale.setScalar(1);selected=isDroneOnlyPart(selected)?'chassis':selected;rotation=0;renderQuickParts();document.querySelectorAll('.partbtn').forEach(n=>n.classList.toggle('selected',n.dataset.type===selected));filterPartPalette();updateSelectedPartUI();$('modeLabel').textContent='BUILD · 50×50';$('statsPanel').querySelector('.panelhead h2').textContent='Vehicle stats';$('arenaMode').closest('.mode-select-wrap').style.display='grid';$('deployBtn').style.display='inline-block';$('saveBtn').style.display='inline-block';$('loadBtn').style.display='inline-block';$('dataOpenBtn').style.display='inline-block';$('resetBtn').style.display='inline-block';$('droneBackBtn').style.display='none';$('buildFooter').querySelector('.hint').textContent='Click block: attach · RMB: remove · R: rotate · E: enter hovered Drone Station · 1–5: quick select · ← / →: orbit';setPartsPanelVisible(partsPanelVisible);refreshStats();showToast('Back at the vehicle. This Drone Station kept its own design.');}
+function getHoveredPartUnderPointer(){if(!pointerOnCanvas)return null;camera.updateMatrixWorld();player.updateWorldMatrix(true,true);raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(getPartMeshObjects(),true);return hits.length?getPartRootFromHit(hits[0]):null;}
+const anchorHighlight=new THREE.Group();
+const anchorHighlightMat=new THREE.LineBasicMaterial({color:0x58e5f4,transparent:true,opacity:.98,depthTest:false});
+const anchorHighlightEdges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.055,.91,1.055)),anchorHighlightMat);anchorHighlightEdges.renderOrder=22;anchorHighlight.add(anchorHighlightEdges);anchorHighlight.visible=false;anchorHighlight.renderOrder=22;scene.add(anchorHighlight);
+function refreshStats(){
+ cachedPlayerWeapons=parts.filter(p=>isWeaponType(p.type));cachedBoosters=parts.filter(p=>p.type==='booster');
+ const s={weight:0,armor:0,energyCap:activeBuildContext==='drone'?0:100,power:0,dps:0,wheels:0,trackUnits:0,effectiveWheels:0,gun:0,rocket:0,boosters:0,batteries:0,energyOptimizers:0,energyUseRaw:0,propellers:0,droneControllers:0,repairRate:0,repairEnergyUse:0,radarArrays:0,radarRangeBonus:0};
+ for(const p of parts){const d=PARTS[p.type];s.weight+=d.weight||0;s.armor+=d.armor||0;s.energyCap+=d.energyCap||0;s.power+=d.power||0;s.dps+=d.dps||0;if(isWeaponType(p.type))s.energyUseRaw+=d.shotEnergy||0;if(p.type==='wheel')s.wheels++;if(p.type==='track')s.trackUnits++;if(p.type==='gun'||p.type==='plasma'||p.type==='hypergun')s.gun++;if(p.type==='rocket'||p.type==='cannon'||p.type==='mortar'||p.type==='railgun'||p.type==='flak'||p.type==='annihilator')s.rocket++;if(p.type==='booster')s.boosters++;if(p.type.startsWith('battery'))s.batteries++;if(p.type==='efficiency')s.energyOptimizers++;if(p.type==='propeller')s.propellers++;if(p.type==='droneController')s.droneControllers++;if(p.type==='repair'){s.repairRate+=d.repairRate||0;s.repairEnergyUse+=d.repairEnergyUse||0;}if(p.type==='radar')s.radarArrays++;}
+ s.effectiveWheels=s.wheels+Math.min(4,s.trackUnits*2);s.radarRangeBonus=Math.min(48,s.radarArrays*18);
+ s.speed=Math.max(5,Math.min(28,8+s.effectiveWheels*2.5+s.boosters*3-s.weight*.025));s.energyCostMultiplier=Math.pow(PARTS.efficiency.energyMultiplier||.5,s.energyOptimizers);s.energyUse=s.energyUseRaw*s.energyCostMultiplier;stats=s;
+ $('statWeight').textContent=s.weight+' kg';$('statArmor').textContent=s.armor;$('statEnergy').textContent=s.energyCap;$('statFire').textContent=s.dps+' DPS';$('statSpeed').textContent=Math.round(s.speed*4)+' km/h';$('armorMeter').style.width=Math.min(100,s.armor/2.8)+'%';$('energyMeter').style.width=Math.min(100,s.energyCap/4)+'%';const efficiencyEl=$('statEfficiency');if(efficiencyEl){const savedPct=(1-s.energyCostMultiplier)*100;efficiencyEl.textContent=s.energyOptimizers?`${Number(savedPct.toFixed(1))}% LESS · ${s.energyOptimizers}×`:'NORMAL';}
+ const optimizerNote=s.energyOptimizers?` ${s.energyOptimizers} Energy Optimizer${s.energyOptimizers===1?'':'s'} stack: ${Number(((1-s.energyCostMultiplier)*100).toFixed(1))}% less energy per weapon shot.`:'';
+ if(activeBuildContext==='drone'){$('buildMessage').textContent=s.droneControllers<1?'Add a Drone Controller to power and control this drone.':s.propellers<2?'Add at least two Drone Propellers so this drone can fly.':s.dps===0?'Flight systems ready. Add a turret if you want the drone to attack.':'Drone flight systems ready. Weapons will auto-aim and fire in the arena.';}
+ else if(s.wheels<2&&s.trackUnits<2){$('buildMessage').textContent='Add at least two wheels or two side-mounted Tread Assemblies before deploying.';}
+ else{const notes=[];if(s.repairRate)notes.push(`Repair module: +${s.repairRate.toFixed(1)} hull/sec while energy lasts.`);if(s.radarRangeBonus)notes.push(`Radar: +${s.radarRangeBonus} turret targeting range.`);if(s.energyOptimizers)notes.push(optimizerNote.trim());$('buildMessage').textContent=notes.length?notes.join(' '):s.dps===0?'Add a weapon if you want to fight.':'Looks ready. Deploy and test your build!';}
+}
+function updateCredits(){$('credits').textContent=credits}
+function getPartCategory(type){if(isWeaponType(type))return 'weapons';if(type==='wheel'||type==='track'||type==='booster'||type==='propeller')return 'mobility';if(type.startsWith('battery')||type==='shield'||type==='efficiency'||type==='droneController'||type==='repair'||type==='radar')return 'power';return 'structure'}
+function updateSelectedPartUI(){const p=PARTS[selected];if(!p)return;$('selectedPartIcon').textContent=p.ico;$('selectedPartName').textContent=p.name;const notes={efficiency:'each unit halves remaining weapon energy cost',propeller:'Drone Bay only · flight lift',droneController:'Drone Bay only · required flight controller',track:'mounts vertically on left/right sides · spans two chassis blocks · two assemblies replace four wheels',repair:'repairs hull slowly during arena combat · uses energy',radar:'extends vehicle turret target range by 18',railgun:'long-range, high-speed heavy shot',flak:'rapid cluster shots with area damage',hypergun:'one bullet every millisecond · 1,000 shots per second · high energy use',annihilator:'420-damage heavy energy cannon · expensive shot',fortressArmor:'190 armor · heavy reinforced support block',batteryTitan:'1,450 energy · large 2×2 power core',slopeArmor:'reinforced sloped support block'};$('selectedPartMeta').textContent=`${p.sizeX||1}×${p.sizeZ||1} footprint · ${p.cost} credits · ${Math.round(rotation*180/Math.PI)}°${notes[selected]?' · '+notes[selected]:''}`;}
+function filterPartPalette(){const query=($('partSearch').value||'').trim().toLowerCase();const active=document.querySelector('.filter-btn.active')?.dataset.filter||'all';let shown=0;document.querySelectorAll('.partbtn').forEach(b=>{const type=b.dataset.type,p=PARTS[type],category=getPartCategory(type);const matchesCategory=active==='all'||active===category;const matchesQuery=!query||(p.name+' '+type+' '+category).toLowerCase().includes(query);const visible=isPartAllowedInCurrentBuild(type)&&matchesCategory&&matchesQuery;b.style.display=visible?'grid':'none';if(visible)shown++});$('partEmpty').textContent=activeBuildContext==='drone'?'NO DRONE PARTS MATCH YOUR SEARCH':'NO PARTS MATCH YOUR SEARCH';$('partEmpty').style.display=shown?'none':'block';}
+function renderQuickParts(){const row=$('quickPartRow');if(!row)return;row.innerHTML='';recentPartTypes.forEach((type,i)=>{const p=PARTS[type];if(!p||!isPartAllowedInCurrentBuild(type))return;const b=document.createElement('button');b.type='button';b.className='quick-part'+(type===selected?' active':'');b.title=`${p.name} · press ${i+1}`;b.innerHTML=`<kbd>${i+1}</kbd><span class="quick-ico">${p.ico}</span><span class="quick-name">${p.name}</span>`;b.addEventListener('click',()=>selectPart(type));row.appendChild(b)});}
+function selectPart(type){if(!PARTS[type])return;if(!isPartAllowedInCurrentBuild(type)){showToast(activeBuildContext==='drone'?'That part belongs on the main vehicle.':'Enter a Drone Station to select that drone-only part.');return}selected=type;rotation=0;recentPartTypes=[type,...recentPartTypes.filter(t=>t!==type)].slice(0,5);document.querySelectorAll('.partbtn').forEach(n=>n.classList.toggle('selected',n.dataset.type===selected));updateSelectedPartUI();renderQuickParts();showToast('Selected: '+PARTS[type].name);}
+function buildPartPalette(){const grid=$('partGrid');grid.innerHTML='';for(const [type,p] of Object.entries(PARTS)){const category=getPartCategory(type);const b=document.createElement('button');b.className='partbtn'+(type===selected?' selected':'');b.dataset.type=type;b.dataset.category=category;b.setAttribute('aria-label',`${p.name}, ${p.sizeX||1} by ${p.sizeZ||1}, ${p.cost} credits`);b.innerHTML=`<span class="partico">${p.ico}</span><span class="partname">${p.name}</span><span class="partcost">${p.sizeX||1}×${p.sizeZ||1} · ${p.cost} credits</span>`;b.addEventListener('click',()=>selectPart(type));grid.appendChild(b)}updateSelectedPartUI();filterPartPalette();}
+buildPartPalette();
+renderQuickParts();
+$('partSearch').addEventListener('input',filterPartPalette);
+$('partFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter-btn').forEach(n=>n.classList.toggle('active',n===b));filterPartPalette();});
+function resetVehicle(){for(const ctx of droneBuildContexts.values()){ctx.player.visible=false;scene.remove(ctx.player);for(const child of [...ctx.player.children])disposeGroup(child);}droneBuildContexts.clear();droneBuildContext=null;activeDroneStationKey=null;droneRuntimes.length=0;credits=250;updateCredits();createDefault();persistLocalSnapshot();showToast('Fresh starter buggy loaded.')}
+function currentBuildRecord(name='Current Vehicle'){
+ const sourceParts=activeBuildContext==='drone'&&vehicleBuildContext?vehicleBuildContext.parts:parts;
+ return {name,credits:Number.isFinite(Number(credits))?Number(credits):250,parts:sourceParts.map(p=>({type:p.type,x:p.x,z:p.z,rot:p.rot||0,groundPlacement:!!p.groundPlacement,sideX:p.sideX||0}))};
+}
+function droneBuildRecordForContext(ctx,name='Drone'){const source=ctx?.parts||[];return {name,parts:source.map(p=>({type:p.type,x:p.x,z:p.z,rot:p.rot||0,groundPlacement:!!p.groundPlacement,sideX:p.sideX||0}))};}
+function collectDroneBayRecords(){const vehicleParts=activeBuildContext==='drone'&&vehicleBuildContext?vehicleBuildContext.parts:parts;return vehicleParts.filter(p=>p.type==='droneStation').map((station,index)=>{const key=droneStationKey(station);const ctx=(activeBuildContext==='drone'&&activeDroneStationKey===key)?captureBuildContext():(droneBuildContexts.get(key)||null);const build=ctx?droneBuildRecordForContext(ctx,`Drone ${index+1}`):{name:`Drone ${index+1}`,parts:[{type:'chassis',x:0,z:0,rot:0,groundPlacement:false}]};return {station:{x:station.x,z:station.z,rot:station.rot||0},stationKey:key,name:`Drone ${index+1}`,build};});}
+function currentDroneBuildRecord(){const bays=collectDroneBayRecords();return bays[0]?.build||{name:'Drone',parts:[]};}
+function readBlueprintLibrary(){
+ try{const raw=JSON.parse(localStorage.getItem(BLUEPRINT_LIBRARY_KEY)||'null');if(Array.isArray(raw))return raw.filter(b=>b&&typeof b.name==='string'&&Array.isArray(b.parts));}catch(e){}
+ // Migrate the old single-slot SAVE into the new named blueprint library.
+ try{const old=JSON.parse(localStorage.getItem('blocktechPrototypeBuild')||'null');if(old&&Array.isArray(old.parts)){const migrated=[{id:'legacy-'+Date.now(),name:'Legacy saved build',credits:Number(old.credits)||250,parts:old.parts.map(p=>({type:p.type,x:p.x,z:p.z,rot:p.rot||0,sideX:p.sideX||0})),savedAt:new Date().toISOString()}];localStorage.setItem(BLUEPRINT_LIBRARY_KEY,JSON.stringify(migrated));return migrated;}}catch(e){}
+ return [];
+}
+function writeBlueprintLibrary(list){localStorage.setItem(BLUEPRINT_LIBRARY_KEY,JSON.stringify(list.slice(-100)));}
+function persistLocalSnapshot(){
+ if(isApplyingPortableSave)return;
+ try{const payload=collectPortablePayload();localStorage.setItem(PORTABLE_SAVE_KEY,JSON.stringify(payload));localStorage.setItem('blocktechPrototypeBuild',JSON.stringify({parts:payload.currentBuild.parts,credits:payload.currentBuild.credits}));}catch(e){}
+}
+function collectPortablePayload(){
+ const droneBays=collectDroneBayRecords();
+ return {format:'BLOCKTECH-GARAGE',schema:1,gameVersion:'0.29',createdAt:new Date().toISOString(),currentBuild:currentBuildRecord('Current Vehicle'),droneBuild:droneBays[0]?.build||{name:'Drone',parts:[]},droneBays,blueprints:readBlueprintLibrary(),settings:{selected:PARTS[selected]?selected:'chassis',rotation:Number(rotation)||0,recentPartTypes:recentPartTypes.filter(t=>PARTS[t]).slice(0,5),arenaMode:['survival','hard','superHard','timeAttack','elimination'].includes(arenaMode)?arenaMode:'survival',cheats:{...cheats},partsPanelVisible:!!partsPanelVisible}};
+}
+function fnv1a(text){let hash=0x811c9dc5;for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,0x01000193)}return(hash>>>0).toString(16).padStart(8,'0').toUpperCase()}
+function encodePortablePayload(payload){
+ const json=JSON.stringify(payload);const bytes=new TextEncoder().encode(json);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const b64=btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return 'BTX1:'+b64+':'+fnv1a(json);
+}
+function decodePortableCode(code){
+ const text=String(code||'').trim().replace(/\s+/g,'');if(text.length>4000000)throw new Error('This save code is too large.');const match=/^BTX1:([A-Za-z0-9_-]+):([A-Fa-f0-9]{8})$/.exec(text);if(!match)throw new Error('That code format is not recognised. Make sure you copied the complete BTX1 code.');let b64=match[1].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';const binary=atob(b64);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const json=new TextDecoder().decode(bytes);if(fnv1a(json)!==match[2].toUpperCase())throw new Error('The save code checksum does not match. It may be incomplete or changed.');const data=JSON.parse(json);if(!data||data.format!=='BLOCKTECH-GARAGE'||data.schema!==1||!data.currentBuild||!Array.isArray(data.currentBuild.parts))throw new Error('This is not a supported Block Tech garage save.');return data;
+}
+function sanitiseBuild(raw,fallbackName='Imported Build'){
+ if(!raw||!Array.isArray(raw.parts))throw new Error('A saved build is missing its parts list.');
+ const clean=[];let skipped=0;for(const p of raw.parts.slice(0,500)){if(!p||!PARTS[p.type]||!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.z))){skipped++;continue}let x=Math.round(Number(p.x)),z=Math.round(Number(p.z)),sideX=0,rot=Number.isFinite(Number(p.rot))?Number(p.rot):0;if(p.type==='track'){if(Number(p.sideX)===1||Number(p.sideX)===-1)sideX=Number(p.sideX);else{sideX=1;x+=1;}rot=0;if(x < BUILD_GRID_MIN||x>BUILD_GRID_MAX){skipped++;continue}}clean.push({type:p.type,x:Math.max(BUILD_GRID_MIN,Math.min(BUILD_GRID_MAX-getFootprint(p.type,rot).w+1,x)),z:Math.max(BUILD_GRID_MIN,Math.min(BUILD_GRID_MAX-getFootprint(p.type,rot).d+1,z)),rot,groundPlacement:p.type==='droneController'&&p.groundPlacement===true,sideX});}
+ return {name:String(raw.name||fallbackName).slice(0,36),credits:Math.max(0,Math.min(10000000,Number.isFinite(Number(raw.credits))?Number(raw.credits):250)),parts:clean,skipped};
+}
+function applyBuildRecord(raw,toast=true){
+ const safe=sanitiseBuild(raw);clearVehicle();credits=safe.credits;let placed=0,failed=0;
+ for(const p of [...safe.parts].sort((a,b)=>(a.groundPlacement?2:getLayer(a.type))-(b.groundPlacement?2:getLayer(b.type)))){if(addPart(p.type,p.x,p.z,p.rot,true,p.groundPlacement,p.sideX||0))placed++;else failed++;}
+ nextId=Math.max(1,...parts.map(p=>p.id+1));refreshStats();updateCredits();if(toast)showToast(`Loaded ${safe.name}: ${placed} parts${failed?' · '+failed+' skipped':''}.`);persistLocalSnapshot();return{placed,failed,skipped:safe.skipped};
+}
+function saveBuild(){try{localStorage.setItem('blocktechPrototypeBuild',JSON.stringify({parts:currentBuildRecord().parts,credits}));persistLocalSnapshot();showToast('Quick build saved in this browser.');}catch(e){showToast('Could not save in this browser.')}}
+function loadBuild(){try{const d=JSON.parse(localStorage.getItem('blocktechPrototypeBuild')||'null');if(!d||!Array.isArray(d.parts))throw new Error('missing');applyBuildRecord({...d,name:'Quick Save'});}catch(e){showToast('No saved build found yet.')}}
+function renderBlueprintList(preferred=''){
+ const select=$('blueprintSelect');const list=readBlueprintLibrary();select.innerHTML='';if(!list.length){const o=document.createElement('option');o.value='';o.textContent='No saved builds yet';select.appendChild(o)}else{for(const b of list){const o=document.createElement('option');o.value=String(b.id);o.textContent=`${b.name} · ${b.parts.length} parts`;select.appendChild(o)}}if(preferred&&list.some(b=>String(b.id)===String(preferred)))select.value=String(preferred);$('dataBuildCount').textContent=`${list.length} SAVED BUILDS`;$('dataPartCount').textContent=`${parts.length} PARTS IN CURRENT BUILD`;return list;
+}
+function setDataStatus(message,error=false){const el=$('dataStatus');el.textContent=message;el.classList.toggle('error',!!error)}
+function openDataCenter(){if(activeBuildContext==='drone'){showToast('Return to the vehicle garage to manage transfer codes.');return}renderBlueprintList();$('blueprintName').value='My Vehicle';$('dataShade').style.display='flex';$('dataShade').setAttribute('aria-hidden','false');}
+function closeDataCenter(){$('dataShade').style.display='none';$('dataShade').setAttribute('aria-hidden','true')}
+function saveNamedBlueprint(){
+ const name=($('blueprintName').value||'').trim().slice(0,36)||'My Vehicle';const list=readBlueprintLibrary();const existing=list.find(b=>b.name.toLowerCase()===name.toLowerCase());const record={id:existing?existing.id:'bp-'+Date.now().toString(36),name,credits,parts:currentBuildRecord(name).parts,savedAt:new Date().toISOString()};const next=existing?list.map(b=>b.id===existing.id?record:b):[...list,record];writeBlueprintLibrary(next);renderBlueprintList(record.id);persistLocalSnapshot();setDataStatus(`Saved “${name}” to your blueprint library. It will be included in your transfer code.`);}
+function loadNamedBlueprint(){const id=$('blueprintSelect').value;const b=readBlueprintLibrary().find(x=>String(x.id)===String(id));if(!b){setDataStatus('Select a saved build first.',true);return}applyBuildRecord(b);$('blueprintName').value=b.name;renderBlueprintList(id);}
+function deleteNamedBlueprint(){const id=$('blueprintSelect').value;const list=readBlueprintLibrary();const b=list.find(x=>String(x.id)===String(id));if(!b){setDataStatus('Select a saved build to delete.',true);return}if(!confirm(`Delete the saved build “${b.name}”?`))return;writeBlueprintLibrary(list.filter(x=>String(x.id)!==String(id)));renderBlueprintList();persistLocalSnapshot();setDataStatus(`Deleted “${b.name}”. Your current vehicle was not changed.`);}
+function createTransferCode(){try{const payload=collectPortablePayload();const code=encodePortablePayload(payload);$('transferCode').value=code;setDataStatus(`Created a portable save code with ${payload.currentBuild.parts.length} vehicle parts, ${payload.droneBays.length} independent Drone Bay design(s), and ${payload.blueprints.length} saved blueprint(s). Copy it and keep it safe.`);}catch(e){setDataStatus('Could not create the save code: '+e.message,true)}}
+async function copyTransferCode(){const field=$('transferCode');if(!field.value.trim()){createTransferCode();}if(!field.value.trim())return;try{await navigator.clipboard.writeText(field.value.trim());setDataStatus('Save code copied to your clipboard. Paste it into the DATA CODE window in a newer version.');}catch(e){field.focus();field.select();try{document.execCommand('copy');setDataStatus('Save code copied. If copying did not work, press Ctrl+C while the code is selected.');}catch(err){setDataStatus('Select the code and press Ctrl+C to copy it.',true)}}}
+function restoreDroneBayRecords(records,legacyDroneBuild=null){
+ for(const ctx of droneBuildContexts.values()){ctx.player.visible=false;scene.remove(ctx.player);for(const child of [...ctx.player.children])disposeGroup(child);}
+ droneBuildContexts.clear();droneBuildContext=null;activeDroneStationKey=null;
+ const stations=parts.filter(p=>p.type==='droneStation');if(!stations.length)return;
+ const byKey=new Map();if(Array.isArray(records)){for(const record of records){const st=record?.station;if(st&&Number.isFinite(Number(st.x))&&Number.isFinite(Number(st.z))){const key=droneStationKey({x:Number(st.x),z:Number(st.z),rot:Number(st.rot)||0});byKey.set(key,record.build||record);}}}
+ if(legacyDroneBuild&&Array.isArray(legacyDroneBuild.parts)&&!byKey.size){byKey.set(droneStationKey(stations[0]),legacyDroneBuild);}
+ for(const station of stations){const key=droneStationKey(station),ctx=ensureDroneBuildContext(station),record=byKey.get(key);if(!record||!Array.isArray(record.parts))continue;const legacyPlaceholder=record.parts.length===1&&record.parts[0]?.type==='chassis'&&Number(record.parts[0].x)===0&&Number(record.parts[0].z)===0;if(legacyPlaceholder)continue;const activeSaved=captureBuildContext(),savedType=activeBuildContext;activateBuildContext(ctx);activeBuildContext='drone';clearVehicle();const safe=sanitiseBuild(record,`Drone ${droneBuildContexts.size}`);for(const dp of safe.parts.sort((a,b)=>(a.groundPlacement?2:getLayer(a.type))-(b.groundPlacement?2:getLayer(b.type)))){if(isDroneOnlyPart(dp.type)||['chassis','armor','reinforced','slopeArmor','gun','rocket','cannon','plasma','mortar','railgun','flak','battery','battery2','battery4','shield','efficiency'].includes(dp.type))addPart(dp.type,dp.x,dp.z,dp.rot,true,dp.groundPlacement);}const ctx2=captureBuildContext();ctx2.player.visible=false;droneBuildContexts.set(key,ctx2);droneBuildContext=ctx2;activateBuildContext(activeSaved);activeBuildContext=savedType;}
+}
+function importTransferCode(){
+ let payload;try{payload=decodePortableCode($('transferCode').value)}catch(e){setDataStatus(e.message,true);return}
+ let current,blueprints=[];try{current=sanitiseBuild(payload.currentBuild);if(Array.isArray(payload.blueprints))blueprints=payload.blueprints.slice(0,100).map((b,i)=>sanitiseBuild(b,`Imported Build ${i+1}`));}catch(e){setDataStatus('The save code could not be read: '+e.message,true);return}
+ const settings=payload.settings||{};const skipped=current.skipped+blueprints.reduce((n,b)=>n+b.skipped,0);const droneBayCount=Array.isArray(payload.droneBays)?payload.droneBays.length:(payload.droneBuild?1:0);const summary=`This code contains ${current.parts.length} current-build parts, ${droneBayCount} Drone Bay design(s), and ${blueprints.length} saved blueprint(s).${skipped?' '+skipped+' unknown or invalid part record(s) will be skipped.':''} Import will replace your current vehicle and blueprint library. Continue?`;
+ if(!confirm(summary))return;
+ isApplyingPortableSave=true;try{
+  applyBuildRecord(current,false);restoreDroneBayRecords(payload.droneBays,payload.droneBuild);writeBlueprintLibrary(blueprints.map((b,i)=>({id:'imp-'+Date.now().toString(36)+'-'+i,name:b.name,credits:b.credits,parts:b.parts,savedAt:new Date().toISOString()})));
+  if(settings.selected&&PARTS[settings.selected]&&!isDroneOnlyPart(settings.selected))selected=settings.selected;rotation=Number.isFinite(Number(settings.rotation))?Number(settings.rotation):0;recentPartTypes=Array.isArray(settings.recentPartTypes)?settings.recentPartTypes.filter(t=>PARTS[t]).slice(0,5):['chassis','armor','wheel','gun','battery'];if(!recentPartTypes.length)recentPartTypes=['chassis','armor','wheel','gun','battery'];arenaMode=['survival','hard','superHard','timeAttack','elimination'].includes(settings.arenaMode)?settings.arenaMode:'survival';if(settings.cheats&&typeof settings.cheats==='object')for(const k of Object.keys(cheats))cheats[k]=!!settings.cheats[k];partsPanelVisible=settings.partsPanelVisible!==false;
+  $('arenaMode').value=arenaMode;$('arenaModeDesc').textContent=arenaModeDescriptions[arenaMode]||arenaModeDescriptions.survival;document.querySelectorAll('.partbtn').forEach(n=>n.classList.toggle('selected',n.dataset.type===selected));updateSelectedPartUI();renderQuickParts();setPartsPanelVisible(partsPanelVisible);renderCheats();refreshStats();updateCredits();
+  localStorage.setItem('blocktechPrototypeBuild',JSON.stringify({parts:currentBuildRecord().parts,credits}));localStorage.setItem(PORTABLE_SAVE_KEY,JSON.stringify(collectPortablePayload()));
+  renderBlueprintList();setDataStatus(`Import complete! Restored ${parts.length} vehicle parts, ${droneBayCount} Drone Bay design(s), and ${blueprints.length} blueprint(s).${skipped?' Skipped '+skipped+' unsupported part record(s).':''} You can now keep building and export a fresh code from this version.`);showToast('Garage data imported successfully.');
+ }catch(e){setDataStatus('Import stopped: '+e.message,true)}finally{isApplyingPortableSave=false;}
+}
+
+
+// Enemy bots use distinct squad paint, layered armor, lights, and readable health bars.
+function makeEnemy(x,z,index){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const palette=enemyPalettes[index%enemyPalettes.length];
+ makeBox(1.78,.2,2.38,frameMat,0,.23,0,g);
+ makeBox(1.55,.5,2.12,palette.body,0,.57,0,g);
+ makeBox(1.28,.14,1.68,palette.plate,0,.89,.03,g);
+ makeBox(1.78,.22,.18,trimMat,0,.48,-1.13,g);
+ makeBox(1.7,.14,.16,goldMat,0,.52,-1.22,g);
+ // Side armor guards and four chunky traction wheels.
+ for(const sx of [-1,1]){
+   makeBox(.16,.42,1.58,palette.plate,sx*.86,.52,0,g);
+   makeBox(.12,.2,.46,trimMat,sx*.96,.48,-.63,g);makeBox(.12,.2,.46,trimMat,sx*.96,.48,.63,g);
+   for(const sz of [-.76,.76]){
+     const w=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.3,20),tireMat);w.rotation.z=Math.PI/2;w.position.set(sx*.98,.39,sz);w.castShadow=true;w.receiveShadow=true;g.add(w);
+     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.33,16),palette.glow);hub.rotation.z=Math.PI/2;hub.position.set(sx*1.0,.39,sz);g.add(hub);
+     const center=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.35,12),frameMat);center.rotation.z=Math.PI/2;center.position.set(sx*1.01,.39,sz);g.add(center);
+   }
+ }
+ // Cockpit slit and paired running lights make the forward direction obvious.
+ makeBox(.86,.28,.055,glassMat,0,.98,-.84,g);
+ makeBox(.94,.09,.12,frameMat,0,1.12,-.76,g);
+ for(const sx of [-.55,.55]){makeBox(.16,.1,.06,palette.glow,sx,.72,-1.08,g);makeBolt(g,sx,.95,-.9,goldMat,.035)}
+ // Low-profile weapon station with a visibly armored turret.
+ const turret=new THREE.Group();turret.position.y=1.22;g.add(turret);
+ const turretBase=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.16,18),frameMat);turretBase.position.y=.02;turret.add(turretBase);
+ makeBox(.76,.28,.74,palette.plate,0,.19,0,turret);
+ makeBox(.48,.08,.52,palette.body,0,.37,.02,turret);
+ makeBox(.12,.22,.56,trimMat,-.39,.17,0,turret);makeBox(.12,.22,.56,trimMat,.39,.17,0,turret);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.115,.15,.94,14),darkMat);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.2,-.57);barrel.castShadow=true;turret.add(barrel);
+ const muzzle=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.09,14),goldMat);muzzle.rotation.x=Math.PI/2;muzzle.position.set(0,.2,-1.06);turret.add(muzzle);
+ const turretLight=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),palette.glow);turretLight.position.set(0,.43,.12);turret.add(turretLight);
+ for(const sx of [-.31,.31])makeBolt(turret,sx,.34,-.18,goldMat,.035);
+ // Floating health strip remains camera-facing while the bot moves and rotates.
+ const healthBarRoot=new THREE.Group();healthBarRoot.position.set(0,2.34,0);g.add(healthBarRoot);
+ makeBox(1.04,.13,.045,healthBarBackMat,0,0,0,healthBarRoot);
+ const healthBarFill=makeBox(.94,.075,.055,healthBarFillMat,0,0,-.012,healthBarRoot);
+ const hardMode=arenaMode==='hard',superHardMode=arenaMode==='superHard',hardScale=superHardMode?100:(hardMode?1.5:1);const maxHp=(90+22.5*enemyHealthUpgradeLevel)*hardScale;const shotDamage=(12+3*enemyDamageUpgradeLevel)*hardScale;
+ const enemy={group:g,turret,hp:maxHp,maxHp,shotDamage,cooldown:(1+Math.random()*2)*(hardMode?.72:1),alive:true,speed:(2.8+Math.random()*1.3)*(hardMode?1.18:1),healthBarRoot,healthBarFill};
+ updateEnemyHealthBar(enemy);return enemy;
+}
+function updateEnemyHealthBar(e){const pct=THREE.MathUtils.clamp(e.hp/e.maxHp,0,1);e.healthBarFill.scale.x=Math.max(.001,pct);e.healthBarFill.position.x=-.47*(1-pct);}
+
+function spawnEnemies(count=waveEnemyCount){const safeCount=Math.max(0,Math.min(maxActiveEnemiesForMode(),Math.floor(count)));for(let i=0;i<safeCount;i++){const a=i/safeCount*Math.PI*2+Math.random()*.25,r=29+Math.random()*8;enemies.push(makeEnemy(Math.cos(a)*r,Math.sin(a)*r,i))}updateEnemyCount()}
+function updateEnemyCount(){let aliveCount=0;for(const enemy of enemies)if(enemy.alive)aliveCount++;$('enemyReadout').textContent=aliveCount;$('waveReadout').textContent=waveNumber}
+function advanceEnemyWave(){
+ if(arenaMode==='elimination'){endGame(true);return}
+ waveNumber++;let message='';const hardBonus=arenaMode==='hard'?100:(arenaMode==='superHard'?250:0);if(hardBonus){credits+=hardBonus;arenaCreditsEarned+=hardBonus;updateCredits();}if(waveEnemyCount<maxActiveEnemiesForMode()){waveEnemyCount++;message=`Wave ${waveNumber}: ${waveEnemyCount} enemy bots — one more has joined the fight!`;}else if(upgradePhase==='health'){enemyHealthUpgradeLevel++;upgradeStep++;message=`Wave ${waveNumber}: enemy health increased (${upgradeStep}/4).`;if(upgradeStep>=4){upgradePhase='damage';upgradeStep=0;message+=' Next upgrades: enemy shot damage.';}}else{enemyDamageUpgradeLevel++;upgradeStep++;message=`Wave ${waveNumber}: enemy shot damage increased (${upgradeStep}/4).`;if(upgradeStep>=4){upgradePhase='health';upgradeStep=0;message+=' Next upgrades: enemy health.';}}if(hardBonus)message+=` Hard-mode wave bonus: +${hardBonus} credits.`;enemies=[];spawnEnemies(waveEnemyCount);updateEnemyCount();showToast(message)}
+function removeEnemy(e){if(!e.alive)return;const deathPosition=e.group.position.clone();e.alive=false;scene.remove(e.group);disposeGroup(e.group);kills++;const killReward=arenaMode==='hard'?40:(arenaMode==='superHard'?100:20);credits+=killReward;arenaCreditsEarned+=killReward;updateCredits();$('killsReadout').textContent=kills;updateEnemyCount();for(let i=0;i<12;i++)spawnParticle(deathPosition,0xff8a40);if(enemies.every(v=>!v.alive)){advanceEnemyWave()}}
+function getProjectileMaterial(color){let material=projectileMaterials.get(color);if(!material){material=new THREE.MeshBasicMaterial({color,emissive:color,emissiveIntensity:.45});projectileMaterials.set(color,material)}return material}
+function getParticleMaterial(color){let material=particleMaterials.get(color);if(!material){material=new THREE.MeshBasicMaterial({color});particleMaterials.set(color,material)}return material}
+function createInstanceGroup(map,color,geometry,material,capacity){
+ const mesh=new THREE.InstancedMesh(geometry,material,capacity);mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);
+ const group={mesh,freeSlots:[],nextSlot:0,activeCount:0,dirty:true};map.set(color,group);return group;
+}
+function getProjectileGroup(color){return projectileGroups.get(color)||createInstanceGroup(projectileGroups,color,projectileGeometry,getProjectileMaterial(color),MAX_BULLET_INSTANCES_PER_COLOR)}
+function getParticleGroup(color){return particleGroups.get(color)||createInstanceGroup(particleGroups,color,particleGeometry,getParticleMaterial(color),MAX_PARTICLE_INSTANCES_PER_COLOR)}
+function allocateInstanceSlot(group,capacity){if(group.freeSlots.length)return group.freeSlots.pop();if(group.nextSlot>=capacity)return -1;return group.nextSlot++}
+function writeInstance(group,slot,position,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0){
+ instanceTransformScratch.position.copy(position);instanceTransformScratch.rotation.set(rx,ry,rz);instanceTransformScratch.scale.set(sx,sy,sz);instanceTransformScratch.updateMatrix();group.mesh.setMatrixAt(slot,instanceTransformScratch.matrix);if(slot>=group.mesh.count)group.mesh.count=slot+1;group.dirty=true;
+}
+function hideInstance(group,slot){instanceTransformScratch.position.set(0,0,0);instanceTransformScratch.rotation.set(0,0,0);instanceTransformScratch.scale.set(0,0,0);instanceTransformScratch.updateMatrix();group.mesh.setMatrixAt(slot,instanceTransformScratch.matrix);group.activeCount--;if(group.activeCount<=0){group.activeCount=0;group.mesh.count=0;group.nextSlot=0;group.freeSlots.length=0;}else{group.freeSlots.push(slot);while(group.mesh.count>0){const tail=group.mesh.count-1,freeIndex=group.freeSlots.indexOf(tail);if(freeIndex<0)break;group.freeSlots.splice(freeIndex,1);group.mesh.count--;group.nextSlot=Math.min(group.nextSlot,group.mesh.count);}}group.dirty=true;}
+function flushCombatInstances(){
+ for(const group of projectileGroups.values())if(group.dirty){group.mesh.instanceMatrix.needsUpdate=true;group.dirty=false;}
+ for(const group of particleGroups.values())if(group.dirty){group.mesh.instanceMatrix.needsUpdate=true;group.dirty=false;}
+}
+function spawnParticle(pos,color){
+ if(particles.length>=PARTICLE_POOL_LIMIT)return;
+ const group=getParticleGroup(color),slot=allocateInstanceSlot(group,MAX_PARTICLE_INSTANCES_PER_COLOR);if(slot<0)return;
+ let particle=particlePool.pop();if(!particle)particle={position:new THREE.Vector3(),v:new THREE.Vector3(),life:0,group:null,slot:0,rx:0,ry:0,rz:0};
+ particle.group=group;particle.slot=slot;particle.position.copy(pos);particle.v.set((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5);particle.life=.65+Math.random()*.45;particle.rx=particle.ry=particle.rz=0;
+ writeInstance(group,slot,particle.position,.12,.12,.12);particles.push(particle);
+}
+function releaseParticleAt(index){const particle=particles[index];particles.splice(index,1);hideInstance(particle.group,particle.slot);particle.group=null;if(particlePool.length<PARTICLE_POOL_LIMIT)particlePool.push(particle)}
+function fireProjectile(origin,dir,owner,damage,speed,color){
+ const group=getProjectileGroup(color),slot=allocateInstanceSlot(group,MAX_BULLET_INSTANCES_PER_COLOR);if(slot<0)return null;
+ let bullet=bulletPool.pop();if(!bullet)bullet={position:new THREE.Vector3(),vel:new THREE.Vector3(),owner:'player',damage:0,life:0,splash:0,group:null,slot:0,radius:.11};
+ bullet.group=group;bullet.slot=slot;bullet.position.copy(origin);bullet.vel.copy(dir).normalize().multiplyScalar(speed);bullet.owner=owner;bullet.damage=damage;bullet.life=owner==='player'?(speed>=100?.52:2.6):3;bullet.splash=0;bullet.radius=owner==='player'&&speed>25?.16:.11;bullet.impactFx=speed<100||Math.random()<.035;
+ writeInstance(group,slot,bullet.position,bullet.radius);bullets.push(bullet);return bullet;
+}
+function releaseBulletAt(index){const bullet=bullets[index];bullets.splice(index,1);hideInstance(bullet.group,bullet.slot);bullet.group=null;bullet.splash=0;if(bulletPool.length<BULLET_POOL_LIMIT)bulletPool.push(bullet)}
+function clearBullets(){for(let i=bullets.length-1;i>=0;i--)releaseBulletAt(i)}
+function playerWeapons(){return cachedPlayerWeapons}
+function wrappedAngle(angle){return Math.atan2(Math.sin(angle),Math.cos(angle))}
+function getTurretAimData(pivot,enemy){
+ aimPointScratch.set(enemy.group.position.x,enemy.group.position.y+.85,enemy.group.position.z).applyMatrix4(mountInverseScratch);
+ const dx=aimPointScratch.x-pivot.position.x,dz=aimPointScratch.z-pivot.position.z;
+ const distance=Math.sqrt(dx*dx+dz*dz),yaw=wrappedAngle(Math.atan2(-dx,-dz));
+ turretAimResultScratch.yaw=yaw;turretAimResultScratch.distance=distance;turretAimResultScratch.valid=distance<=TURRET_MAX_RANGE+(stats.radarRangeBonus||0)&&Math.abs(yaw)<=TURRET_MAX_ARC;return turretAimResultScratch;
+}
+function updatePlayerTurrets(dt){
+ if(mode!=='drive')return;
+ player.updateWorldMatrix(true,true);
+ for(const weapon of playerWeapons()){
+   const mount=partMeshes.get(weapon.id),pivot=mount?.userData.turretPivot;
+   if(!mount||!pivot)continue;
+   mount.updateWorldMatrix(true,false);mountInverseScratch.copy(mount.matrixWorld).invert();
+   let target=weaponTargets.get(weapon.id),targetValid=false;
+   if(target&&target.alive){const currentAim=getTurretAimData(pivot,target);targetValid=currentAim.valid;}
+   const scanDue=elapsed>=(weaponNextScanAt.get(weapon.id)||0);
+   if(scanDue||(!!target&&!targetValid)){
+     let bestTarget=null,bestScore=Infinity;
+     for(const candidate of enemies){
+       if(!candidate.alive)continue;
+       const aim=getTurretAimData(pivot,candidate);if(!aim.valid)continue;
+       const score=aim.distance+Math.abs(aim.yaw)*2.2;
+       if(score<bestScore){bestScore=score;bestTarget=candidate;}
+     }
+     target=bestTarget;weaponNextScanAt.set(weapon.id,elapsed+.12);
+     if(target)weaponTargets.set(weapon.id,target);else weaponTargets.delete(weapon.id);
+   }
+   let desiredYaw=0;
+   if(target&&target.alive){const aim=getTurretAimData(pivot,target);if(aim.valid)desiredYaw=aim.yaw;else{weaponTargets.delete(weapon.id);target=null;}}
+   const difference=wrappedAngle(desiredYaw-pivot.rotation.y);
+   pivot.rotation.y+=THREE.MathUtils.clamp(difference,-TURRET_TURN_RATE*dt,TURRET_TURN_RATE*dt);
+ }
+}
+function shootPlayer(){
+ if(mode!=='drive')return;
+ const weapons=playerWeapons();if(!weapons.length)return;
+ let firedAny=false,lowEnergy=false;
+ player.updateWorldMatrix(true,true);
+ for(const weapon of weapons){
+   const mount=partMeshes.get(weapon.id),pivot=mount?.userData.turretPivot;if(!mount||!pivot)continue;
+   const spec=PARTS[weapon.type],interval=Math.max(.001,spec.fireInterval||.2);
+   let nextShotAt=weaponReadyAt.get(weapon.id)??elapsed;
+   if(elapsed+1e-7<nextShotAt)continue;
+   muzzleScratch.set(0,.04,-.9);pivot.localToWorld(muzzleScratch);
+   pivot.getWorldQuaternion(aimPointScratchQuaternion);
+   shotDirectionScratch.set(0,0,-1).applyQuaternion(aimPointScratchQuaternion).normalize();
+   const baseCost=spec.shotEnergy||2,cost=baseCost*(stats.energyCostMultiplier??1);
+   const maxBurst=interval<=.00101?48:1;let burst=0;
+   while(elapsed+1e-7>=nextShotAt&&burst<maxBurst){
+     if(energy<cost&&!cheats.mega){lowEnergy=true;break;}
+     const damage=(spec.shotDamage||18)*(cheats.mega?5:1);
+     const bullet=fireProjectile(muzzleScratch,shotDirectionScratch,'player',damage,spec.projectileSpeed||34,spec.projectileColor||0xffe08a);
+     if(!bullet)break;
+     if(spec.splash)bullet.splash=spec.splash;
+     if(!cheats.mega)energy-=cost;
+     firedAny=true;burst++;nextShotAt+=interval;
+   }
+   weaponReadyAt.set(weapon.id,nextShotAt);
+ }
+ if(lowEnergy&&!firedAny&&elapsed>=lowEnergyToastAt){showToast('Low energy — add more batteries.');lowEnergyToastAt=elapsed+1.25;}
+}
+function damagePlayer(amount){if(cheats.infinite)return;health-=amount;if(health<=0){health=0;endGame(false)}}
+function endGame(won){mode='ended';$('modeLabel').textContent='RESULT';$('winBanner').style.display='block';$('winTitle').textContent=won?(arenaMode==='timeAttack'?'TIME SURVIVED!':arenaMode==='elimination'?'ALL TARGETS ELIMINATED!':arenaMode==='hard'?'HARD MODE CLEARED!':arenaMode==='superHard'?'SUPER HARD SURVIVED!':'ARENA CLEAR!'):'YOUR RIDE GOT WRECKED';$('winText').textContent=`${won?'Run complete':'Run ended'} · ${arenaCreditsEarned} credits earned · ${kills} eliminations${arenaMode==='hard'?' · Hard-mode rewards included':arenaMode==='superHard'?' · Super Hard rewards included':''}.`; $('driveHud').style.display='none';}
+function getDroneConfiguration(ctx=droneBuildContext){
+ const dparts=ctx?.parts||[];
+ const controller=dparts.find(p=>p.type==='droneController');
+ const propellers=dparts.filter(p=>p.type==='propeller');
+ const weapons=dparts.filter(p=>isWeaponType(p.type));
+ const batteryCapacity=dparts.reduce((sum,p)=>sum+(PARTS[p.type]?.energyCap||0),0);
+ const optimizers=dparts.filter(p=>p.type==='efficiency').length;
+ const energyCap=Math.max(0,batteryCapacity);
+ // Resolve scene objects once when the arena starts instead of doing Map lookups for every drone every frame.
+ const propellerRotors=propellers.map(p=>ctx.partMeshes.get(p.id)?.userData.propellerRotor).filter(Boolean);
+ const weaponEntries=weapons.map(weapon=>{
+   const mount=ctx.partMeshes.get(weapon.id),pivot=mount?.userData.turretPivot,pitchPivot=mount?.userData.turretPitchPivot||pivot;
+   return mount&&pivot&&pitchPivot?{id:weapon.id,type:weapon.type,mount,pivot,pitchPivot,spec:PARTS[weapon.type]}:null;
+ }).filter(Boolean);
+ return {parts:dparts,controller,propellers,weapons,propellerRotors,weaponEntries,energyCap,optimizerMultiplier:Math.pow(.5,optimizers),operational:!!controller&&propellers.length>=2&&!!ctx?.player};
+}
+function getDroneDockWorldPosition(station,out=droneDockScratch,centerX=null,centerZ=null,worldReady=false){
+ if(!worldReady)player.updateWorldMatrix(true,false);
+ if(centerX===null||centerZ===null){
+   if(!station)return out.set(1.3,1.4,0).applyMatrix4(player.matrixWorld);
+   const fp=getFootprint(station.type,station.rot||0);centerX=station.x+(fp.w-1)/2;centerZ=station.z+(fp.d-1)/2;
+ }
+ return out.set(centerX,1.5,centerZ).applyMatrix4(player.matrixWorld);
+}
+function setDroneHudVisible(visible){$('droneHudItem').style.display=visible?'block':'none'}
+function updateDroneHud(force=false){
+ let activeCount=0,text='';
+ for(const runtime of droneRuntimes){
+   if(!runtime.config?.operational)continue;
+   if(activeCount)text+=' · ';
+   text+=`D${activeCount+1} ${Math.round(runtime.energy)}/${Math.round(runtime.maxEnergy)}`;
+   activeCount++;
+ }
+ const visible=activeCount>0;
+ setDroneHudVisible(visible);
+ if(!visible)text='—';
+ if(force||text!==lastDroneHudText){$('droneEnergyReadout').textContent=text;lastDroneHudText=text;}
+}
+function startDroneForArena(){
+ droneRuntimes.length=0;
+ for(const ctx of droneBuildContexts.values())ctx.player.visible=false;
+ const stations=parts.filter(p=>p.type==='droneStation');let ready=0;
+ player.updateWorldMatrix(true,false);
+ for(let i=0;i<stations.length;i++){
+   const station=stations[i],key=droneStationKey(station),ctx=ensureDroneBuildContext(station),cfg=getDroneConfiguration(ctx);
+   if(!cfg.operational){ctx.player.visible=false;continue;}
+   const fp=getFootprint(station.type,station.rot||0),stationCenterX=station.x+(fp.w-1)/2,stationCenterZ=station.z+(fp.d-1)/2;
+   const launch=getDroneDockWorldPosition(station,droneDockScratch,stationCenterX,stationCenterZ,true);
+   const runtime={key,stationRef:station,stationCenterX,stationCenterZ,context:ctx,config:cfg,state:'active',energy:cfg.energyCap,maxEnergy:cfg.energyCap,target:null,fireReadyAt:new Map(),orbitPhase:i*2.15,nextTargetScanAt:elapsed+(i%5)*.035,aimAccumulator:0,energyDiscount:(stats.energyCostMultiplier??1)*(cfg.optimizerMultiplier??1)};
+   ctx.player.visible=true;ctx.player.scale.setScalar(.62);ctx.player.position.copy(launch).add(droneLaunchOffsetScratch);ctx.player.rotation.set(0,0,0);droneRuntimes.push(runtime);ready++;
+ }
+ droneHudAccumulator=0;updateDroneHud(true);
+ if(ready)showToast(`${ready} drone${ready===1?'':'s'} launched! Each Drone Station operates its own independently built drone.`);
+ else if(stations.length)showToast('No operational drones. Check that each bay still has its Drone Controller and at least two Propellers.');
+}
+function updateDrone(dt){
+ if(mode!=='drive'||!droneRuntimes.length)return;
+ // Only update the vehicle's world matrix when a drone needs its dock position.
+ let needsDockWorld=false;
+ for(const runtime of droneRuntimes){if(runtime.state==='docked'||runtime.state==='returning'){needsDockWorld=true;break;}}
+ if(needsDockWorld)player.updateWorldMatrix(true,false);
+ for(const runtime of droneRuntimes){
+   const ctx=runtime.context,drone=ctx.player,cfg=runtime.config;
+   if(!drone||!cfg?.operational)continue;
+   if(!runtime.stationRef){drone.visible=false;continue;}
+   if(runtime.state==='docked'){
+     getDroneDockWorldPosition(null,droneDockScratch,runtime.stationCenterX,runtime.stationCenterZ,true);
+     droneGoalScratch.copy(droneDockScratch).add(droneDockOffsetScratch);
+     drone.position.lerp(droneGoalScratch,Math.min(1,dt*5));
+     if(runtime.energy<runtime.maxEnergy-.01&&energy>0){
+       const vehicleDiscount=Math.max(.0001,stats.energyCostMultiplier??1);
+       const transfer=Math.min(22*dt,runtime.maxEnergy-runtime.energy,energy/vehicleDiscount);
+       if(transfer>0){runtime.energy+=transfer;energy=Math.max(0,energy-transfer*vehicleDiscount);}
+     }
+     if(runtime.energy>=runtime.maxEnergy*.98){runtime.energy=runtime.maxEnergy;runtime.state='active';runtime.target=null;runtime.nextTargetScanAt=elapsed;}
+     continue;
+   }
+   if(runtime.state==='returning'){
+     getDroneDockWorldPosition(null,droneDockScratch,runtime.stationCenterX,runtime.stationCenterZ,true);
+     const delta=droneDeltaScratch.copy(droneDockScratch).add(droneReturnOffsetScratch).sub(drone.position),dist=delta.length();
+     if(dist<1.45){runtime.state='docked';runtime.target=null;showToast('A drone docked and is recharging from vehicle power.');}
+     else{delta.normalize();drone.position.addScaledVector(delta,Math.min(dist,7.5*dt));drone.rotation.y=Math.atan2(-delta.x,-delta.z);}
+     runtime.energy=Math.max(0,runtime.energy-dt*.18);continue;
+   }
+   runtime.energy=Math.max(0,runtime.energy-dt*.28);
+   if(runtime.energy<Math.max(12,runtime.maxEnergy*.16)){runtime.state='returning';runtime.target=null;showToast('A drone battery is low — returning to its own station.');continue;}
+   let target=runtime.target;
+   // Re-scan only when the current target is gone, and stagger scans across drones.
+   if((!target||!target.alive)&&elapsed>=runtime.nextTargetScanAt){
+     let best=Infinity;target=null;
+     for(const enemy of enemies){
+       if(!enemy.alive)continue;
+       const dx=enemy.group.position.x-drone.position.x,dy=enemy.group.position.y-drone.position.y,dz=enemy.group.position.z-drone.position.z,d=dx*dx+dy*dy+dz*dz;
+       if(d<best){best=d;target=enemy;}
+     }
+     runtime.target=target;runtime.nextTargetScanAt=elapsed+DRONE_TARGET_RESCAN_INTERVAL+(runtime.orbitPhase%5)*.006;
+   }
+   let goal;
+   if(target&&target.alive){runtime.orbitPhase+=dt*.72;const radius=4.7;goal=droneGoalScratch.set(target.group.position.x+Math.cos(runtime.orbitPhase)*radius,Math.max(3.1,target.group.position.y+3.0),target.group.position.z+Math.sin(runtime.orbitPhase)*radius);}
+   else{const a=elapsed*.55+runtime.orbitPhase;goal=droneGoalScratch.set(player.position.x+Math.cos(a)*5,player.position.y+4.2,player.position.z+Math.sin(a)*5);}
+   const move=droneDeltaScratch.copy(goal).sub(drone.position),distance=move.length();
+   if(distance>.001){const speed=target?7.2:4.6;drone.position.addScaledVector(move,Math.min(1,speed*dt/distance));drone.rotation.y=Math.atan2(-move.x,-move.z);}
+   // Cached rotor references eliminate per-frame part-map lookups.
+   for(const rotor of cfg.propellerRotors)rotor.rotation.y+=dt*23;
+   if(target&&target.alive&&cfg.weaponEntries.length){
+     runtime.aimAccumulator=Math.min(.066,runtime.aimAccumulator+dt);
+     if(runtime.aimAccumulator>=DRONE_AIM_INTERVAL){
+       const aimDt=runtime.aimAccumulator;runtime.aimAccumulator=0;
+       // Update the drone root once, then update only each weapon mount instead of traversing every visual child.
+       drone.updateWorldMatrix(true,false);
+       for(const weapon of cfg.weaponEntries){
+         const mount=weapon.mount,pivot=weapon.pivot,pitchPivot=weapon.pitchPivot;
+         mount.updateWorldMatrix(false,false);
+         mountInverseScratch.copy(mount.matrixWorld).invert();
+         aimPointScratch.set(target.group.position.x,target.group.position.y+.8,target.group.position.z).applyMatrix4(mountInverseScratch);
+         const dx=aimPointScratch.x-pivot.position.x,dy=aimPointScratch.y-pivot.position.y,dz=aimPointScratch.z-pivot.position.z,horizontal=Math.hypot(dx,dz);
+         const desiredYaw=Math.atan2(-dx,-dz),desiredPitch=THREE.MathUtils.clamp(Math.atan2(dy,Math.max(.001,horizontal)),-DRONE_TURRET_MAX_PITCH,DRONE_TURRET_MAX_PITCH);
+         const yawDiff=wrappedAngle(desiredYaw-pivot.rotation.y),pitchDiff=desiredPitch-pitchPivot.rotation.x;
+         pivot.rotation.y+=THREE.MathUtils.clamp(yawDiff,-TURRET_TURN_RATE*aimDt,TURRET_TURN_RATE*aimDt);
+         pitchPivot.rotation.x+=THREE.MathUtils.clamp(pitchDiff,-TURRET_TURN_RATE*aimDt,TURRET_TURN_RATE*aimDt);
+         if(Math.abs(yawDiff)>.16||Math.abs(pitchDiff)>.14)continue;
+         const spec=weapon.spec,shotCost=(spec.shotEnergy||2)*runtime.energyDiscount,interval=Math.max(.001,spec.fireInterval||.2);
+         let nextShotAt=runtime.fireReadyAt.get(weapon.id)??elapsed;
+         const maxBurst=interval<=.00101?48:1;let burst=0;
+         muzzleScratch.set(0,.04,-.9);pitchPivot.localToWorld(muzzleScratch);pitchPivot.getWorldQuaternion(aimPointScratchQuaternion);
+         shotDirectionScratch.set(0,0,-1).applyQuaternion(aimPointScratchQuaternion).normalize();
+         while(elapsed+1e-7>=nextShotAt&&burst<maxBurst){
+           if(runtime.energy<shotCost)break;
+           const bullet=fireProjectile(muzzleScratch,shotDirectionScratch,'player',(spec.shotDamage||18)*(cheats.mega?5:1),spec.projectileSpeed||34,spec.projectileColor||0xffe08a);
+           if(!bullet)break;
+           if(spec.splash)bullet.splash=spec.splash;
+           runtime.energy-=shotCost;burst++;nextShotAt+=interval;
+         }
+         runtime.fireReadyAt.set(weapon.id,nextShotAt);
+       }
+     }
+   }else{
+     // Keep the aim accumulator bounded while the drone has no current target.
+     runtime.aimAccumulator=Math.min(DRONE_AIM_INTERVAL,runtime.aimAccumulator+dt);
+   }
+ }
+ droneHudAccumulator+=dt;
+ if(droneHudAccumulator>=DRONE_HUD_INTERVAL){droneHudAccumulator%=DRONE_HUD_INTERVAL;updateDroneHud();}
+}
+function enterDrive(){if(mode!=='build'||activeBuildContext!=='vehicle')return;if(stats.wheels<2&&stats.trackUnits<2){showToast('Add at least two wheels or two side-mounted Tread Assemblies before deploying.');return}mode='drive';$('modeLabel').textContent='ARENA · Ø100';$('partsPanel').style.display='none';$('showPartsBtn').style.display='none';$('statsPanel').style.display='none';$('buildFooter').style.display='none';$('driveHud').style.display='block';$('crosshair').style.display='none';$('placementAssist').style.display='none';placementPreview.visible=false;anchorHighlight.visible=false;$('winBanner').style.display='none';weaponReadyAt.clear();weaponTargets.clear();weaponNextScanAt.clear();fireHeld=false;player.position.set(0,0,0);player.rotation.set(0,0,0);health=maxHealth=Math.max(100,stats.armor*1.35);energy=stats.energyCap;kills=0;arenaCreditsEarned=0;waveNumber=1;waveEnemyCount=arenaMode==='elimination'?MAX_ACTIVE_ENEMIES:(arenaMode==='hard'?HARD_MAX_ACTIVE_ENEMIES:(arenaMode==='superHard'?5:4));timeRemaining=120;lastTimerText='2:00';$('timerReadout').textContent='2:00';enemyHealthUpgradeLevel=0;enemyDamageUpgradeLevel=0;upgradePhase='health';upgradeStep=0;enemies=[];clearBullets();$('killsReadout').textContent='0';$('waveReadout').textContent='1';$('healthFill').style.width='100%';$('energyReadout').textContent='100%';startDroneForArena();$('timerHud').style.display=arenaMode==='timeAttack'?'block':'none';$('timerReadout').textContent='2:00';spawnEnemies(waveEnemyCount);cameraTarget.set(0,1,0);const modeMessage=arenaMode==='timeAttack'?'Survive for two minutes. Waves keep coming!':arenaMode==='elimination'?'Eliminate all seven enemy bots to win!':arenaMode==='hard'?'Hard mode started: ten tougher enemies, double kill credits, and +100 credits per cleared wave!':arenaMode==='superHard'?'SUPER HARD SURVIVAL: five enemies with 100× health and damage. Enemies grow to seven, then upgrade in repeating cycles. Earn 100 credits per elimination and +250 per cleared wave!':'Endless survival started!';showToast(modeMessage+' Turrets auto-aim; hold click or SPACE to fire.')}
+function exitToGarage(){mode='build';for(const ctx of droneBuildContexts.values()){ctx.player.visible=false;ctx.player.scale.setScalar(1)}droneRuntimes.length=0;setDroneHudVisible(false);$('modeLabel').textContent='BUILD · 50×50';setPartsPanelVisible(partsPanelVisible);$('statsPanel').style.display='block';$('buildFooter').style.display='flex';$('driveHud').style.display='none';$('crosshair').style.display='none';$('winBanner').style.display='none';weaponTargets.clear();weaponNextScanAt.clear();for(const e of enemies){scene.remove(e.group);disposeGroup(e.group)}enemies=[];clearBullets();player.position.set(0,0,0);player.rotation.set(0,0,0);cameraTarget.set(0,0,0);showToast('Back in the garage. Tweak your build!')}
+
+// Mouse interaction: workshop placement / removal and held-fire input.
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+renderer.domElement.addEventListener('pointerenter',()=>{pointerOnCanvas=true;placementPreviewAccumulator=1});renderer.domElement.addEventListener('pointerleave',()=>{pointerOnCanvas=false;placementPreview.visible=false;anchorHighlight.visible=false});
+renderer.domElement.addEventListener('pointerdown',e=>{lastPointer={x:e.clientX,y:e.clientY};mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;if(e.button===2){isDragging=true;return}if((mode==='build'||mode==='droneBuild')&&e.button===0){placeFromPointer()}else if(mode==='drive'&&e.button===0){fireHeld=true}});
+window.addEventListener('pointerup',()=>{isDragging=false;fireHeld=false});
+window.addEventListener('pointercancel',()=>{isDragging=false;fireHeld=false});
+window.addEventListener('blur',()=>{fireHeld=false;keys={}});window.addEventListener('pointermove',e=>{pointerOnCanvas=e.target===renderer.domElement;mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;placementPreviewAccumulator=1;if(isDragging&&mode==='build'){orbit.theta-=(e.clientX-lastPointer.x)*.008;orbit.phi=Math.max(.35,Math.min(1.35,orbit.phi+(e.clientY-lastPointer.y)*.006));lastPointer={x:e.clientX,y:e.clientY}}});
+function getLayer(type){if(type==='track')return 3;return ['cabin','gun','rocket','cannon','plasma','mortar','railgun','flak','hypergun','annihilator','booster','battery','battery2','battery4','batteryTitan','shield','efficiency','droneStation','propeller','droneController','repair','radar'].includes(type)?1:0}
+function isSupportType(type){return type==='chassis'||type==='armor'||type==='reinforced'||type==='fortressArmor'||type==='slopeArmor'}
+function findPartAt(x,z,layer){return parts.find(p=>p.x===x&&p.z===z&&(p.layer||0)===layer&&partOccupiesCell(p,x,z))||null}
+function hasSupportAt(x,z){const p=findPartAt(x,z,0);return !!p&&isSupportType(p.type)}
+function placementCellAvailable(type,x,z,layer=getLayer(type),rot=0){const fp=getFootprint(type,rot);for(let dx=0;dx<fp.w;dx++)for(let dz=0;dz<fp.d;dz++){if(parts.some(q=>(q.layer||0)===layer&&partOccupiesCell(q,x+dx,z+dz)))return false}return true}
+function getPartRootFromHit(hit){let o=hit.object;while(o&&o.parent!==player)o=o.parent;return o&&o.userData.partId?parts.find(p=>p.id===o.userData.partId):null}
+function getPlacementCandidate(){
+ camera.updateMatrixWorld();player.updateWorldMatrix(true,true);raycaster.setFromCamera(mouse,camera);
+ const hits=raycaster.intersectObjects(getPartMeshObjects(),true);
+ // In the Drone Bay, a Drone Controller may be set directly on an empty floor tile.
+ // It does not need a chassis underneath or a neighboring block to snap onto.
+ if(!hits.length&&activeBuildContext==='drone'&&selected==='droneController'){
+   const floorHits=raycaster.intersectObject(buildPlane,false);if(!floorHits.length)return null;
+   const localPoint=player.worldToLocal(floorHits[0].point.clone());const x=Math.round(localPoint.x),z=Math.round(localPoint.z),fp=getFootprint(selected,rotation);let reason='';
+   const inside=x>=BUILD_GRID_MIN&&z>=BUILD_GRID_MIN&&x+fp.w-1<=BUILD_GRID_MAX&&z+fp.d-1<=BUILD_GRID_MAX;
+   if(!inside)reason='Choose an open floor tile inside the Drone Bay build area.';
+   else if(parts.some(q=>partOccupiesCell(q,x,z)))reason='That floor tile is occupied. Place the Drone Controller on a clear patch of ground.';
+   else if(credits<PARTS[selected].cost)reason='Not enough credits for that part.';
+   return {x,z,layer:2,groundPlacement:true,footprint:fp,valid:!reason,reason,anchorId:null};
+ }
+ if(!hits.length)return null;
+ const hit=hits[0],anchor=getPartRootFromHit(hit);if(!anchor)return null;
+ const normal=hit.face?faceNormalScratch.copy(hit.face.normal).transformDirection(hit.object.matrixWorld):faceNormalScratch.set(0,1,0);
+ const topFace=normal.y>.58,sideFace=Math.abs(normal.x)>.58||Math.abs(normal.z)>.58;
+ const selectedLayer=getLayer(selected);let x=anchor.x,z=anchor.z,layer=selectedLayer,reason='',sideX=0,sideMounted=false;
+ if(activeBuildContext==='vehicle'&&isDroneOnlyPart(selected))reason='Drone Propellers and Controllers can only be installed inside a Drone Station. Press E while hovering over the station.';
+ else if(activeBuildContext==='drone'&&selected==='droneStation')reason='Drone Stations are installed on the main vehicle, not inside the drone.';
+ else if(selected==='track'){
+   if(activeBuildContext!=='vehicle')reason='Tread assemblies are for the main vehicle only.';
+   else if(Math.abs(normal.x)<=.58)reason='Tread assemblies mount on the left or right side face of the vehicle, not on top or front/back.';
+   else if(!isSupportType(anchor.type))reason='Tread assemblies must attach to the side of chassis or armor.';
+   else{
+     sideX=Math.sign(normal.x);sideMounted=true;x=anchor.x+sideX;z=anchor.z;layer=3;
+     // A tread cassette spans two chassis cells. When the clicked block is at the end of a row,
+     // allow it to snap backward so either block in a two-cell run can be used as the anchor.
+     if(!hasSupportAt(anchor.x,z+1)&&hasSupportAt(anchor.x,z-1))z--;
+     const treadFp=getFootprint('track',0);for(let dz=0;dz<treadFp.d;dz++){if(!hasSupportAt(anchor.x,z+dz)){reason='A side tread needs two chassis or armor blocks in a row behind it.';break}}
+   }
+ }
+ else if(selectedLayer===1){
+   if(!topFace)reason='Mounted parts must be placed on the top face of a block.';
+   else if(!isSupportType(anchor.type))reason='Mounted parts need a chassis or armor support block.';
+   else{const fp=getFootprint(selected,rotation);for(let dx=0;dx<fp.w;dx++)for(let dz=0;dz<fp.d;dz++){if(!hasSupportAt(x+dx,z+dz)){reason='Large equipment needs a support block under every footprint cell.';break}}}
+ }else{
+   layer=0;
+   if(!sideFace)reason='Chassis blocks and wheels attach to a side face. Select top-mounted equipment to use the top face.';
+   else if(!isSupportType(anchor.type))reason='Attach new chassis blocks to a chassis or armor block.';
+   else{if(Math.abs(normal.x)>Math.abs(normal.z))x+=Math.sign(normal.x);else z+=Math.sign(normal.z);}
+ }
+ const fp=getFootprint(selected,rotation);const inside=x>=BUILD_GRID_MIN&&z>=BUILD_GRID_MIN&&x+fp.w-1<=BUILD_GRID_MAX&&z+fp.d-1<=BUILD_GRID_MAX;
+ if(!inside)reason='That attachment would be outside the garage build area.';
+ else if(!reason&&!placementCellAvailable(selected,x,z,layer,rotation))reason='That footprint overlaps another part.';
+ else if(!reason&&credits<PARTS[selected].cost)reason='Not enough credits for that part.';
+ return {x,z,layer,footprint:fp,valid:!reason,reason,anchorId:anchor.id,sideX,sideMounted};
+}
+function updatePlacementAssist(state,title,detail,footprint=''){
+ const panel=$('placementAssist');if(!panel)return;
+ panel.classList.remove('valid','invalid','waiting');panel.classList.add(state);
+ $('placementState').textContent=title;$('placementDetails').textContent=detail;$('placementFootprint').textContent=footprint||'R ROTATE';
+}
+function updatePlacementPreview(){
+ if(mode!=='build'&&mode!=='droneBuild'){$('placementAssist').style.display='none';placementPreview.visible=false;anchorHighlight.visible=false;return}
+ $('placementAssist').style.display='flex';
+ if(!pointerOnCanvas){placementPreview.visible=false;anchorHighlight.visible=false;updatePlacementAssist('waiting','READY TO BUILD',activeBuildContext==='drone'&&selected==='droneController'?'Aim at an empty floor tile to place the Drone Controller, or aim at a block to mount it.':'Aim at a block to preview where the selected part will attach.',`${getFootprint(selected,rotation).w}×${getFootprint(selected,rotation).d} · R ROTATE`);return}
+ const candidate=getPlacementCandidate();
+ if(!candidate){placementPreview.visible=false;anchorHighlight.visible=false;const groundController=activeBuildContext==='drone'&&selected==='droneController';updatePlacementAssist('waiting',groundController?'NO FLOOR TARGET':'NO BLOCK TARGET',groundController?'Move over an empty floor tile to place the Drone Controller, or over a block top to mount it.':'Move over a block face. Right-click a placed part to remove it.',`${getFootprint(selected,rotation).w}×${getFootprint(selected,rotation).d} · R ROTATE`);return}
+ const y=candidate.groundPlacement ? .465 : (candidate.layer===3 ? .55 : (candidate.layer ? 1.02 : .42)),fp=candidate.footprint||{w:1,d:1};
+ if(candidate.sideMounted){placementPreview.position.set(candidate.x-candidate.sideX*1.43,y,candidate.z+(fp.d-1)/2);placementPreview.rotation.set(0,0,-candidate.sideX*Math.PI/2);previewEdges.scale.set(fp.w,1,fp.d);previewFill.scale.set(fp.w,1,fp.d);}
+ else{placementPreview.position.set(candidate.x+(fp.w-1)/2,y,candidate.z+(fp.d-1)/2);placementPreview.rotation.set(0,0,0);previewEdges.scale.set(fp.w,1,fp.d);previewFill.scale.set(fp.w,1,fp.d);}
+ previewArrow.rotation.y=rotation;
+ const tint=candidate.valid?0x36ff83:0xff5b66;previewMaterial.color.setHex(tint);previewFillMaterial.color.setHex(tint);previewFillMaterial.opacity=candidate.valid?.17:.11;placementPreview.visible=true;
+ const anchor=parts.find(p=>p.id===candidate.anchorId);
+ if(anchor){const center=getPartCenter(anchor);anchorHighlight.position.copy(player.localToWorld(new THREE.Vector3(center.x,.5,center.z)));anchorHighlight.visible=true;anchorHighlightMat.color.setHex(candidate.valid?0x58e5f4:0xff7580)}else anchorHighlight.visible=false;
+ if(candidate.valid){const anchorName=anchor?PARTS[anchor.type].name:'block';const detail=candidate.groundPlacement?'Place Drone Controller directly on this open ground tile. Left-click to place.':candidate.sideMounted?`Mount the tread lengthwise on the ${candidate.sideX>0?'right':'left'} side of the chassis. It uses two support blocks.`:`Attach to ${anchorName}. Left-click to place; preview follows the full footprint.`;updatePlacementAssist('valid','VALID PLACEMENT',detail,`${fp.w}×${fp.d} · ${PARTS[selected].cost} CR`)}
+ else updatePlacementAssist('invalid','CANNOT PLACE HERE',candidate.reason,`${fp.w}×${fp.d} · R ROTATE`);
+}
+function placeFromPointer(){
+ const candidate=getPlacementCandidate();
+ if(!candidate){showToast('Click directly on a block to attach a part.');return}
+ if(!candidate.valid){showToast(candidate.reason);return}
+ addPart(selected,candidate.x,candidate.z,selected==='track'?0:rotation,false,!!candidate.groundPlacement,candidate.sideX||0);
+}
+function removeFromPointer(){camera.updateMatrixWorld();player.updateWorldMatrix(true,true);raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(getPartMeshObjects(),true);if(hits.length){const p=getPartRootFromHit(hits[0]);if(p)removePartById(p.id)}}
+renderer.domElement.addEventListener('pointerdown',e=>{if((mode==='build'||mode==='droneBuild')&&e.button===2)removeFromPointer()});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();const typing=e.target&&(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable);if((mode==='build'||mode==='droneBuild')&&!typing&&/^Digit[1-5]$/.test(e.code)&&!e.repeat){const idx=Number(e.code.slice(5))-1;const quickType=recentPartTypes[idx];if(quickType)selectPart(quickType)}if(e.code==='KeyR'&&(mode==='build'||mode==='droneBuild')&&!e.repeat){if(selected==='track'){rotation=0;showToast('Side treads stay lengthwise along the vehicle sides.');}else{rotation=(rotation+Math.PI/2)%(Math.PI*2);updateSelectedPartUI();showToast('Held '+PARTS[selected].name+' rotated: '+Math.round(rotation*180/Math.PI)+'°')}}if(e.code==='KeyE'&&!e.repeat&&!typing){if(mode==='droneBuild')exitDroneWorkshop();else if(mode==='build')enterDroneWorkshop()}if(e.code==='Escape'){if(mode==='droneBuild')exitDroneWorkshop();closeCheats();closeDataCenter()}});window.addEventListener('keyup',e=>keys[e.code]=false);
+
+function updateCamera(dt){
+ if(mode==='build'||mode==='droneBuild'||mode==='ended'){
+   if(mode==='build'||mode==='droneBuild'){const orbitSpeed=1.65;if(keys.ArrowLeft)orbit.theta+=orbitSpeed*dt;if(keys.ArrowRight)orbit.theta-=orbitSpeed*dt;}
+   cameraTarget.lerp(cameraLookScratch.set(0,.6,0),Math.min(1,dt*4));
+   const sp=Math.sin(orbit.phi);
+   cameraPositionScratch.set(orbit.radius*sp*Math.sin(orbit.theta),orbit.radius*Math.cos(orbit.phi),orbit.radius*sp*Math.cos(orbit.theta)).add(cameraTarget);
+   camera.position.lerp(cameraPositionScratch,Math.min(1,dt*5));camera.lookAt(cameraTarget);
+ }else{
+   cameraOffsetScratch.set(0,driveCameraDistance*(5.5/Math.hypot(5.5,10.5)),driveCameraDistance*(10.5/Math.hypot(5.5,10.5))).applyAxisAngle(aimPointScratch.set(0,1,0),player.rotation.y);
+   cameraPositionScratch.copy(player.position).add(cameraOffsetScratch);camera.position.lerp(cameraPositionScratch,Math.min(1,dt*8));
+   cameraLookScratch.copy(player.position).add(aimPointScratch.set(0,1.1,0));cameraTarget.lerp(cameraLookScratch,Math.min(1,dt*8));camera.lookAt(cameraTarget);
+ }
+}
+function updatePlayer(dt){
+ const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),steer=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);
+ const multiplier=(cheats.turbo?2.7:1)*(stats.boosters&&keys.ShiftLeft?1.8:1),wheelFactor=Math.max(.35,Math.min(1.3,(stats.effectiveWheels||stats.wheels)/4));
+ const speed=stats.speed*.24*multiplier*wheelFactor,yawSpeed=(.8+Math.abs(forward)*.7)*(keys.ShiftLeft?1.25:1);
+ player.rotation.y+=steer*forward*yawSpeed*dt;
+ const travel=forward*speed*dt;player.position.x+=-Math.sin(player.rotation.y)*travel;player.position.z+=-Math.cos(player.rotation.y)*travel;
+ if(stats.boosters&&keys.ShiftLeft){player.position.y=.08+Math.abs(Math.sin(elapsed*8))*.12;for(const p of cachedBoosters){if(Math.random()<.35){boosterWorldScratch.set(p.x,.9,p.z+.55);player.localToWorld(boosterWorldScratch);spawnParticle(boosterWorldScratch,0x52dfff)}}}else player.position.y=0;
+ const arenaDistance=Math.hypot(player.position.x,player.position.z);if(arenaDistance>ARENA_PLAYER_LIMIT){const arenaScale=ARENA_PLAYER_LIMIT/arenaDistance;player.position.x*=arenaScale;player.position.z*=arenaScale;}
+ if(steer&&forward===0)player.rotation.y+=steer*.65*dt;
+ if(stats.repairRate>0&&health<maxHealth&&energy>0){const requested=(stats.repairEnergyUse||0)*dt,ratio=requested>0?Math.min(1,energy/requested):1;const restored=Math.min(maxHealth-health,stats.repairRate*dt*ratio);health+=restored;energy=Math.max(0,energy-requested*ratio);}
+ hudRefreshAccumulator+=dt;if(hudRefreshAccumulator>=.1){hudRefreshAccumulator=0;$('speedReadout').textContent=Math.round(Math.abs(forward*speed*4));$('healthFill').style.width=Math.max(0,health/maxHealth*100)+'%';$('energyReadout').textContent=Math.round(energy/(stats.energyCap||1)*100)+'%';}
+}
+function updateEnemies(dt){
+ const pp=player.position;
+ for(const e of enemies){
+   if(!e.alive)continue;
+   enemyBillboardQuat.copy(e.group.quaternion).invert().multiply(camera.quaternion);e.healthBarRoot.quaternion.copy(enemyBillboardQuat);
+   const dx=pp.x-e.group.position.x,dz=pp.z-e.group.position.z,dist=Math.sqrt(dx*dx+dz*dz);
+   const angle=Math.atan2(-dx,-dz),diff=((angle-e.group.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+   e.group.rotation.y+=THREE.MathUtils.clamp(diff,-1.5*dt,1.5*dt);
+   if(dist>4){const invDist=1/(dist||1);e.group.position.x+=dx*invDist*e.speed*dt;e.group.position.z+=dz*invDist*e.speed*dt;}
+   e.cooldown-=dt;
+   if(e.cooldown<=0&&dist<28){
+     enemyShotOriginScratch.set(e.group.position.x,e.group.position.y+1.25,e.group.position.z);
+     enemyShotDirectionScratch.set(pp.x,pp.y+1,pp.z).sub(enemyShotOriginScratch).normalize();
+     fireProjectile(enemyShotOriginScratch,enemyShotDirectionScratch,'enemy',e.shotDamage,17,0xff564b);e.cooldown=(1.8+Math.random()*1.4)*(arenaMode==='hard'?.72:1);
+   }
+   if(dist<1.9&&Math.random()<dt*.65)damagePlayer(6*(arenaMode==='superHard'?100:1));
+ }
+}
+function updateBullets(dt){
+ for(let i=bullets.length-1;i>=0;i--){
+   const b=bullets[i],pos=b.position;bulletStartScratch.copy(pos);pos.addScaledVector(b.vel,dt);bulletSegmentScratch.copy(pos).sub(bulletStartScratch);b.life-=dt;writeInstance(b.group,b.slot,pos,b.radius);
+   let remove=b.life<=0;
+   if(!remove&&b.owner==='player'){
+     const segLenSq=bulletSegmentScratch.lengthSq();let impactX=pos.x,impactY=pos.y,impactZ=pos.z;
+     for(const e of enemies){
+       if(!e.alive)continue;
+       const centerX=e.group.position.x,centerY=e.group.position.y+.7,centerZ=e.group.position.z;
+       const fromX=centerX-bulletStartScratch.x,fromY=centerY-bulletStartScratch.y,fromZ=centerZ-bulletStartScratch.z;
+       const t=segLenSq>1e-9?THREE.MathUtils.clamp((fromX*bulletSegmentScratch.x+fromY*bulletSegmentScratch.y+fromZ*bulletSegmentScratch.z)/segLenSq,0,1):1;
+       const cx=bulletStartScratch.x+bulletSegmentScratch.x*t,cy=bulletStartScratch.y+bulletSegmentScratch.y*t,cz=bulletStartScratch.z+bulletSegmentScratch.z*t;
+       const ex=cx-centerX,ey=cy-centerY,ez=cz-centerZ;
+       if(ex*ex+ey*ey+ez*ez<1.45*1.45){
+         impactX=cx;impactY=cy;impactZ=cz;const impact=new THREE.Vector3(impactX,impactY,impactZ),victims=[e];e.hp-=b.damage;updateEnemyHealthBar(e);remove=true;
+         if(b.impactFx)for(let n=0;n<4;n++)spawnParticle(impact,0xffa34d);
+         if(b.splash){const splashSq=b.splash*b.splash;for(const other of enemies){if(other===e||!other.alive)continue;const sx=other.group.position.x-impactX,sy=other.group.position.y+.7-impactY,sz=other.group.position.z-impactZ,sq=sx*sx+sy*sy+sz*sz;if(sq<splashSq){const splashDist=Math.sqrt(sq),splashDamage=b.damage*(1-splashDist/b.splash)*.65;other.hp-=splashDamage;updateEnemyHealthBar(other);victims.push(other);}}}
+         for(const victim of victims){if(victim.alive&&victim.hp<=0)removeEnemy(victim)}
+         break;
+       }
+     }
+   }else if(!remove&&b.owner==='enemy'){
+     const dx=pos.x-player.position.x,dy=pos.y-(player.position.y+.8),dz=pos.z-player.position.z;
+     if(dx*dx+dy*dy+dz*dz<1.5*1.5){damagePlayer(b.damage);remove=true;for(let n=0;n<3;n++)spawnParticle(pos,0xff5656);}
+   }
+   if(remove)releaseBulletAt(i);
+ }
+}
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){const particle=particles[i];particle.life-=dt;particle.position.addScaledVector(particle.v,dt);particle.v.y-=8*dt;particle.rx+=dt*4;particle.rz+=dt*3;writeInstance(particle.group,particle.slot,particle.position,.12,.12,.12,particle.rx,particle.ry,particle.rz);if(particle.life<=0)releaseParticleAt(i);}
+}
+function updateParticleMagnet(dt){
+ const px=player.position.x,py=player.position.y+1,pz=player.position.z;
+ for(const particle of particles){const dx=px-particle.position.x,dy=py-particle.position.y,dz=pz-particle.position.z,dSq=dx*dx+dy*dy+dz*dz;if(dSq>0&&dSq<144){const scale=dt*7/Math.sqrt(dSq);particle.position.x+=dx*scale;particle.position.y+=dy*scale;particle.position.z+=dz*scale;writeInstance(particle.group,particle.slot,particle.position,.12,.12,.12,particle.rx,particle.ry,particle.rz);}}
+}
+function openCheats(){$('modalShade').style.display='flex'}function closeCheats(){$('modalShade').style.display='none'}
+const cheatDefs=[['infinite','Infinite hull health','You can keep fighting forever.'],['turbo','Turbo boost','Much faster acceleration and top speed.'],['mega','Mega damage','Your weapons hit like a cartoon meteor.'],['giant','Giant wheels','Makes the wheel visuals huge.'],['magnet','Scrap magnet','Enemy drops pull toward your vehicle.']];
+function renderCheats(){const wrap=$('cheatRows');wrap.innerHTML='';for(const [id,title,desc] of cheatDefs){const row=document.createElement('div');row.className='cheatrow';row.innerHTML=`<div><b>${title}</b><div class="sub">${desc}</div></div><button class="switch ${cheats[id]?'on':''}" data-cheat="${id}" aria-label="Toggle ${title}"><i></i></button>`;row.querySelector('button').addEventListener('click',()=>{cheats[id]=!cheats[id];row.querySelector('button').classList.toggle('on',cheats[id]);if(id==='giant')applyGiantWheels();showToast(title+(cheats[id]?' enabled':' disabled'))});wrap.appendChild(row)}}
+function applyGiantWheels(){for(const p of parts.filter(p=>p.type==='wheel')){const g=partMeshes.get(p.id);if(g)g.scale.setScalar(cheats.giant?1.65:1)}}
+const arenaModeDescriptions={survival:'Endless waves. Starts with four enemies, grows to seven, then repeats four health upgrades and four damage upgrades.',hard:'Starts with 10 enemies (maximum 10). Enemies have 50% more health and shot damage, attack faster, and award 2× credits per elimination plus 100 bonus credits per cleared wave. Once the 10-enemy limit is reached, health and damage upgrades begin.',superHard:'SUPER HARD SURVIVAL: starts with five enemies, each with 100× health and damage. Enemy count grows to seven, then repeats four health upgrades and four damage upgrades. Earn 100 credits per elimination and +250 per cleared wave.',timeAttack:'Survive for 2 minutes. Clear waves to earn more eliminations.',elimination:'Seven enemy bots spawn once. Destroy all seven to win.'};
+$('arenaMode').addEventListener('change',e=>{arenaMode=e.target.value;$('arenaModeDesc').textContent=arenaModeDescriptions[arenaMode]||arenaModeDescriptions.survival;showToast('Arena mode: '+$('arenaMode').selectedOptions[0].text)});$('arenaModeDesc').textContent=arenaModeDescriptions[arenaMode]||arenaModeDescriptions.survival;
+renderCheats();$('hidePartsBtn').addEventListener('click',()=>{setPartsPanelVisible(false);showToast('Parts menu hidden. Your selected part is still ready to place.')});$('showPartsBtn').addEventListener('click',()=>{setPartsPanelVisible(true);showToast('Parts menu opened. Selected: '+PARTS[selected].name)});$('cheatOpen').addEventListener('click',openCheats);$('closeModal').addEventListener('click',closeCheats);$('closeModal2').addEventListener('click',closeCheats);$('modalShade').addEventListener('click',e=>{if(e.target===$('modalShade'))closeCheats()});
+$('startBuild').addEventListener('click',()=>$('startScreen').style.display='none');$('quickBuild').addEventListener('click',()=>{$('startScreen').style.display='none';enterDrive()});$('deployBtn').addEventListener('click',enterDrive);$('garageBtn').addEventListener('click',exitToGarage);$('winGarage').addEventListener('click',exitToGarage);$('saveBtn').addEventListener('click',saveBuild);$('loadBtn').addEventListener('click',loadBuild);$('dataOpenBtn').addEventListener('click',openDataCenter);$('dataCloseBtn').addEventListener('click',closeDataCenter);$('dataShade').addEventListener('click',e=>{if(e.target===$('dataShade'))closeDataCenter()});$('saveBlueprintBtn').addEventListener('click',saveNamedBlueprint);$('loadBlueprintBtn').addEventListener('click',loadNamedBlueprint);$('deleteBlueprintBtn').addEventListener('click',deleteNamedBlueprint);$('createCodeBtn').addEventListener('click',createTransferCode);$('copyCodeBtn').addEventListener('click',copyTransferCode);$('importCodeBtn').addEventListener('click',importTransferCode);$('resetBtn').addEventListener('click',resetVehicle);$('droneBackBtn').addEventListener('click',exitDroneWorkshop);
+
+// Adaptive performance monitor: preserves the same scene assets and effects, scaling render resolution only if needed.
+const maxRenderPixelRatio=Math.min(devicePixelRatio||1,2);let currentRenderPixelRatio=maxRenderPixelRatio;
+let fpsFrames=0,fpsWindowStart=performance.now(),lowFpsSeconds=0,highFpsSeconds=0,renderFrameCount=0;
+function updatePerformance(now){
+ fpsFrames++;const windowMs=now-fpsWindowStart;if(windowMs<600)return;
+ const fps=fpsFrames*1000/windowMs;$('fpsReadout').textContent=String(Math.round(fps));
+ const seconds=windowMs/1000;
+ if(fps<48){lowFpsSeconds+=seconds;highFpsSeconds=0;}else if(fps>58){highFpsSeconds+=seconds;lowFpsSeconds=0;}else{lowFpsSeconds=Math.max(0,lowFpsSeconds-seconds*.5);highFpsSeconds=0;}
+ if(lowFpsSeconds>=2.4&&currentRenderPixelRatio>1){currentRenderPixelRatio=Math.max(1,Number((currentRenderPixelRatio-.15).toFixed(2)));renderer.setPixelRatio(currentRenderPixelRatio);lowFpsSeconds=0;}
+ else if(highFpsSeconds>=6&&currentRenderPixelRatio<maxRenderPixelRatio){currentRenderPixelRatio=Math.min(maxRenderPixelRatio,Number((currentRenderPixelRatio+.05).toFixed(2)));renderer.setPixelRatio(currentRenderPixelRatio);highFpsSeconds=0;}
+ fpsFrames=0;fpsWindowStart=now;
+}
+// Animate
+let last=performance.now();function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000||0);last=now;elapsed+=dt;
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}
+ if(mode==='drive'){
+   updatePlayer(dt);updateEnemies(dt);updatePlayerTurrets(dt);updateDrone(dt);
+   if(keys.Space||keys.KeyF||fireHeld)shootPlayer();
+   updateBullets(dt);updateParticles(dt);
+   if(arenaMode==='timeAttack'){
+     timeRemaining=Math.max(0,timeRemaining-dt);const mm=Math.floor(timeRemaining/60),ss=Math.floor(timeRemaining%60),timerText=mm+':'+String(ss).padStart(2,'0');
+     if(timerText!==lastTimerText){$('timerReadout').textContent=timerText;lastTimerText=timerText;}
+     if(timeRemaining<=0&&mode==='drive')endGame(true);
+   }
+   if(cheats.infinite)health=maxHealth;if(cheats.magnet)updateParticleMagnet(dt);if(health<=0&&mode==='drive')endGame(false);
+ }else updateParticles(dt);
+ updateCamera(dt);
+ placementPreviewAccumulator+=dt;if(placementPreviewAccumulator>=.033){placementPreviewAccumulator=0;updatePlacementPreview();}
+ // Re-render 2048px directional shadows every second frame rather than on every animation frame.
+ if((renderFrameCount++&1)===0)renderer.shadowMap.needsUpdate=true;
+ flushCombatInstances();renderer.render(scene,camera);updatePerformance(now);
+}
+requestAnimationFrame(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(currentRenderPixelRatio)});
+updateCredits();refreshStats();
+try{const prior=JSON.parse(localStorage.getItem('blocktechPrototypeBuild')||'null');if(prior&&Array.isArray(prior.parts)){/* preserve the existing quick save until the player chooses LOAD */}else persistLocalSnapshot()}catch(e){}
+</script>
+</body>
+</html>
